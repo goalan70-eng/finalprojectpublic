@@ -1,0 +1,26 @@
+services:
+  akasha:
+    build:
+      target: kure
+    image: akasha-local:kure
+    environment:
+      RH_DENSE: "off"
+      RH_KURE_MODEL: /opt/models/kure-sparse-nano
+      RH_KURE_PRELOAD: "${RH_KURE_PRELOAD:-on}"
+      RH_KURE_PRIORITY: "${RH_KURE_PRIORITY:-on}"
+      RH_KURE_COMPARISON: "${RH_KURE_COMPARISON:-on}"
+      RH_KURE_PARTIAL: "${RH_KURE_PARTIAL:-on}"
+      AKASHA_VECTORS_MIB: "${AKASHA_VECTORS_MIB:-128}"
+      RH_KURE_PREVIEW: "${RH_KURE_PREVIEW:-on}"
+      RH_KURE_FAST: "${RH_KURE_FAST:-on}"
+      RH_KURE_MEMORY_MB: "${RH_KURE_MEMORY_MB:-128}"
+      RH_KURE_REVISION_MB: "${RH_KURE_REVISION_MB:-32}"
+      RH_KURE_QUERY_CACHE: "${RH_KURE_QUERY_CACHE:-on}"
+      RH_KURE_REFINE: "${RH_KURE_REFINE:-off}"
+    volumes:
+      - type: bind
+        source: ${AKASHA_KURE_MODEL_DIR:?Set AKASHA_KURE_MODEL_DIR to the verified local KURE folder}
+        target: /opt/models/kure-sparse-nano
+        read_only: true
+        bind:
+          create_host_path: false

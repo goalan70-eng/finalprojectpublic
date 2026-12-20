@@ -1,0 +1,111 @@
+{
+  "연료전지": [
+    "fuel cell",
+    "fuel cells"
+  ],
+  "수전해": [
+    "water electrolysis"
+  ],
+  "배터리": [
+    "battery",
+    "batteries"
+  ],
+  "이차전지": [
+    "rechargeable battery",
+    "rechargeable batteries"
+  ],
+  "리튬이온전지": [
+    "리튬이온 배터리",
+    "lithium ion battery",
+    "lithium ion batteries"
+  ],
+  "전고체전지": [
+    "전고체 배터리",
+    "all solid state battery",
+    "all solid state batteries"
+  ],
+  "전기차": [
+    "전기자동차",
+    "electric vehicle",
+    "electric vehicles"
+  ],
+  "전기차 충전": [
+    "전기자동차 충전",
+    "electric vehicle charging",
+    "EV charging"
+  ],
+  "자율주행": [
+    "autonomous driving",
+    "self driving"
+  ],
+  "열폭주": [
+    "thermal runaway"
+  ],
+  "태양광 발전": [
+    "photovoltaic power generation"
+  ],
+  "풍력 발전": [
+    "wind power generation"
+  ],
+  "천연가스": [
+    "natural gas"
+  ],
+  "에너지 저장": [
+    "energy storage"
+  ],
+  "기후변화": [
+    "climate change"
+  ],
+  "온실가스": [
+    "greenhouse gas",
+    "greenhouse gases"
+  ],
+  "대기 오염": [
+    "air pollution"
+  ],
+  "공급망": [
+    "supply chain",
+    "supply chains"
+  ],
+  "현금흐름": [
+    "cash flow",
+    "cash flows"
+  ],
+  "영업이익": [
+    "operating profit",
+    "operating income"
+  ],
+  "매출액": [
+    "매출",
+    "sales revenue",
+    "sales revenues"
+  ],
+  "인공지능": [
+    "AI",
+    "artificial intelligence"
+  ],
+  "기계학습": [
+    "머신러닝",
+    "machine learning"
+  ],
+  "딥러닝": [
+    "심층학습",
+    "deep learning"
+  ],
+  "영상 분할": [
+    "image segmentation"
+  ],
+  "정밀도로지도": [
+    "high definition map",
+    "high definition maps",
+    "HD map",
+    "HD maps"
+  ],
+  "재고 관리": [
+    "inventory management"
+  ],
+  "수면 단계 분류": [
+    "sleep staging",
+    "sleep stage classification"
+  ]
+}

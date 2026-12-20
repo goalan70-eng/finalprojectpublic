@@ -1,0 +1,15 @@
+services:
+  akasha:
+    build:
+      target: semantic
+    image: akasha-local:semantic
+    environment:
+      RH_DENSE: "on"
+      RH_DENSE_MODEL: /opt/models/bge-m3
+    volumes:
+      - type: bind
+        source: ${AKASHA_BGE_MODEL_DIR:?Set AKASHA_BGE_MODEL_DIR to the verified local BGE-M3 folder}
+        target: /opt/models/bge-m3
+        read_only: true
+        bind:
+          create_host_path: false

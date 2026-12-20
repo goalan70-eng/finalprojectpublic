@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 142" fill="none">
+  <defs>
+    <linearGradient id="foil" x1="0" y1="0" x2="1" y2=".35">
+      <stop stop-color="#b09054"/>
+      <stop offset=".36" stop-color="#f7e3b2"/>
+      <stop offset=".68" stop-color="#ceaf73"/>
+      <stop offset="1" stop-color="#f3dfaf"/>
+    </linearGradient>
+    <g id="leaves" stroke-linejoin="round">
+      <path d="M120 125C97 110 62 111 12 112L23 104C66 102 99 106 120 125Z"/>
+      <path d="M120 125Q92 96 20 100L30 94Q96 94 120 125Z"/>
+      <path d="M120 125Q96 89 31 90L40 84Q100 87 120 125Z"/>
+      <path d="M120 125Q102 84 44 81L54 76Q103 82 120 125Z"/>
+      <path d="M120 125Q106 79 61 72L71 69Q111 81 120 125Z"/>
+      <path d="M120 125Q111 80 81 66L91 65Q115 83 120 125Z"/>
+    </g>
+  </defs>
+  <g stroke="url(#foil)">
+    <g stroke-width=".9" opacity=".8">
+      <path d="M41 75A81 81 0 0 1 199 75M58 65A68 68 0 0 1 182 65" stroke-dasharray="1.5 4"/>
+      <path d="M49 72A74 74 0 0 1 191 72M120 4V96M97 48H143"/>
+      <path d="M62 38L93 55L120 48L145 32L175 44" opacity=".6"/>
+    </g>
+    <use href="#leaves"/>
+    <use href="#leaves" transform="translate(240) scale(-1 1)"/>
+    <path d="M8 117Q86 115 120 131Q154 115 232 117" stroke-width="1.6"/>
+  </g>
+  <g fill="#e7cf98">
+    <path d="M120 30C122 45 123 46 135 48C123 50 122 51 120 66C118 51 117 50 105 48C117 46 118 45 120 30"/>
+    <circle cx="62" cy="38" r="2"/><circle cx="93" cy="55" r="2"/>
+    <circle cx="145" cy="32" r="2"/><circle cx="175" cy="44" r="2"/>
+  </g>
+</svg>

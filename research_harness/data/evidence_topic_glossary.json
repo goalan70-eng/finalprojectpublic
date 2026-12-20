@@ -1,0 +1,286 @@
+{
+  "list_id": "8c2216726512a09e672587e98dfb9355854324ff3bbb8e768062640708d8b76e",
+  "source_body_sha256": "499564e47cd3c093396ab8eb07ac0817cc17562220b30b662a5e933f9182d345",
+  "topics": [
+    {
+      "id": "rag_agent",
+      "name": "검색 증강·에이전트",
+      "description": "LLM 검색 증강 생성(RAG), 에이전트의 장기 기억과 경로 선택을 다루는 문서",
+      "aliases": [
+        "검색증강생성",
+        "검색 증강 생성",
+        "retrieval augmented generation",
+        "retrieval-augmented generation",
+        "agent memory",
+        "에이전트 기억",
+        "RAG"
+      ],
+      "include": "검색 시스템을 사용해 답을 생성하거나 에이전트의 기억·도구 사용을 연구",
+      "exclude": "일반 문서 검색 또는 일반 챗봇만 다룬 문서",
+      "model_label": "retrieval-augmented generation and AI agents"
+    },
+    {
+      "id": "lang_model_eval",
+      "name": "언어 모델 평가·생성",
+      "description": "환각 심각도 평가, 요약 평가, 반박문 생성, 소규모 언어 모델 적응을 다루는 문서",
+      "aliases": [
+        "언어모델 평가",
+        "언어 모델 평가",
+        "llm evaluation",
+        "language model evaluation",
+        "hallucination evaluation",
+        "hallucination detection",
+        "환각 탐지",
+        "요약 평가",
+        "summarization evaluation",
+        "반박문 생성",
+        "rebuttal generation",
+        "language model adaptation"
+      ],
+      "include": "언어 모델 생성·요약·환각 또는 적응 성능을 직접 비교",
+      "exclude": "모델 이름만 넣은 사용 사례",
+      "model_label": "language model evaluation, text generation and adaptation"
+    },
+    {
+      "id": "autonomous_driving",
+      "name": "자율주행·차량 제어",
+      "description": "자율주행 차량의 제동 제어, 주행 기준 학습, 교차로 상호작용 예측을 다루는 문서",
+      "aliases": [
+        "자율 주행",
+        "자율주행",
+        "autonomous driving",
+        "self-driving",
+        "automated driving",
+        "차량 제동 제어",
+        "autonomous vehicle",
+        "autonomous vehicles",
+        "vehicle braking control"
+      ],
+      "include": "자율 차량의 인지·예측·주행 정책이나 제동 제어",
+      "exclude": "전기차 판매 또는 일반 도로 통계",
+      "model_label": "autonomous driving and vehicle control"
+    },
+    {
+      "id": "robot_navigation",
+      "name": "로봇·자율 이동",
+      "description": "시각-언어 내비게이션, 뱀형 로봇, 산업용 이동 로봇, 돌봄 로봇을 다루는 문서",
+      "aliases": [
+        "로봇 내비게이션",
+        "로봇 경로",
+        "이동 로봇",
+        "돌봄 로봇",
+        "뱀형 로봇",
+        "robot navigation",
+        "mobile robot",
+        "mobile robots",
+        "vision-language navigation",
+        "snake robot",
+        "assistive robot"
+      ],
+      "include": "로봇의 이동·경로 계획 및 응용",
+      "exclude": "자동차 시장 또는 일반 자동화",
+      "model_label": "robotics and autonomous robot navigation"
+    },
+    {
+      "id": "dl_vision",
+      "name": "딥러닝 영상 인식",
+      "description": "CNN 기반 분류, 영상 분할, 보행자 인식, 토지피복 분류 등 영상 분석 문서",
+      "aliases": [
+        "영상 인식",
+        "딥러닝 영상",
+        "영상 분할",
+        "보행자 인식",
+        "영상 분류",
+        "토지피복 분류",
+        "image segmentation",
+        "image recognition",
+        "image classification",
+        "pedestrian detection",
+        "land cover classification",
+        "computer vision",
+        "convolutional neural network"
+      ],
+      "include": "신경망으로 이미지 인식·분류·분할을 연구",
+      "exclude": "수치 표나 사진이 단순히 실린 문서",
+      "model_label": "deep-learning-based computer vision"
+    },
+    {
+      "id": "energy_electrochem",
+      "name": "수전해·연료전지·배터리",
+      "description": "수전해막, 연료전지 촉매와 전극, 리튬 전지 소재 등 전기화학 에너지 문서",
+      "aliases": [
+        "수전해",
+        "연료전지",
+        "연료 전지",
+        "배터리",
+        "리튬 전지",
+        "water electrolysis",
+        "electrolyzer",
+        "electrolyser",
+        "fuel cell",
+        "fuel cells",
+        "lithium-ion battery",
+        "lithium-ion batteries",
+        "rechargeable battery",
+        "battery"
+      ],
+      "include": "전기화학 장치, 촉매, 막, 전극, 배터리 성능 및 응용",
+      "exclude": "에너지 일반론 또는 다른 방식의 수소 생산",
+      "model_label": "electrolysis, fuel cells and batteries"
+    },
+    {
+      "id": "materials_physics",
+      "name": "소재·물성 시뮬레이션",
+      "description": "규산칼슘 수화물, 백금 계면, 금속유기 골격체 센서 등 소재와 물성 연구 문서",
+      "aliases": [
+        "물성 시뮬레이션",
+        "소재 물성",
+        "분자동역학",
+        "분자 동역학",
+        "밀도범함수",
+        "밀도 범함수",
+        "molecular dynamics",
+        "density functional theory",
+        "metal-organic framework",
+        "metal organic framework",
+        "calcium silicate hydrate",
+        "materials simulation"
+      ],
+      "include": "소재 구조·계면·물성을 실험 또는 계산으로 규명",
+      "exclude": "소재 공급망이나 가격만 다룬 문서",
+      "model_label": "materials physics and atomistic simulation"
+    },
+    {
+      "id": "control_optimization",
+      "name": "제어·최적화 이론",
+      "description": "모델 예측 제어, 극값 탐색, 후회 한계 등 제어와 학습 이론을 다루는 문서",
+      "aliases": [
+        "모델 예측 제어",
+        "모델예측제어",
+        "극값 탐색",
+        "후회 한계",
+        "model predictive control",
+        "extremum seeking",
+        "regret bound",
+        "regret bounds",
+        "optimal control",
+        "최적 제어"
+      ],
+      "include": "제어기 또는 최적화 방법의 성능·이론을 분석",
+      "exclude": "구체적 방법 없이 개선을 최적화라고 부른 문서",
+      "model_label": "control and optimization theory"
+    },
+    {
+      "id": "underwater_comm",
+      "name": "수중 음향 통신",
+      "description": "해양 환경 정보를 활용한 수중 음향 통신의 실시간성 가능성을 다루는 문서",
+      "aliases": [
+        "수중음향통신",
+        "수중 음향 통신",
+        "underwater acoustic communication",
+        "underwater acoustic communications",
+        "underwater acoustic channel",
+        "수중 음향 채널",
+        "underwater acoustic modem"
+      ],
+      "include": "수중 음향 채널과 데이터 통신을 실험·모델링",
+      "exclude": "수중 소음 측정 또는 지상 무선통신만 다룬 문서",
+      "model_label": "underwater acoustic communications"
+    },
+    {
+      "id": "manufacturing_logistics",
+      "name": "생산·물류·유통",
+      "description": "생산 라인 처리량 예측, 전자상거래와 스마트 물류 등 산업 운영을 다루는 문서",
+      "aliases": [
+        "생산 라인",
+        "생산라인",
+        "스마트 물류",
+        "운송 현황",
+        "물류센터",
+        "철도 운송량",
+        "야간 출고",
+        "납품 기한",
+        "구매 요청",
+        "비상 조달",
+        "공급처",
+        "logistics center",
+        "procurement",
+        "delivery deadline",
+        "전자상거래",
+        "유통 관리",
+        "production line",
+        "manufacturing throughput",
+        "smart logistics",
+        "e-commerce",
+        "ecommerce",
+        "inventory management",
+        "warehouse operations"
+      ],
+      "include": "제조 공정 운영, 물류나 전자상거래 시스템을 분석",
+      "exclude": "판매 실적의 유통 채널 이름만 언급",
+      "model_label": "manufacturing operations, logistics and distribution"
+    },
+    {
+      "id": "digital_convergence",
+      "name": "4차 산업혁명·융합",
+      "description": "4차 산업혁명 핵심 기술 연관 분석, 5G, 디지털 뉴딜 등 기술 융합 정책 문서",
+      "aliases": [
+        "4차 산업혁명",
+        "4차 산업 혁명",
+        "디지털 뉴딜",
+        "기술 융합",
+        "industry 4.0",
+        "fourth industrial revolution",
+        "digital new deal",
+        "technology convergence",
+        "digital convergence"
+      ],
+      "include": "산업 기술 융합이나 디지털 전환 정책을 분석",
+      "exclude": "특정 장비 성능만 비교한 문서",
+      "model_label": "Industry 4.0 and digital technology convergence"
+    },
+    {
+      "id": "geospatial_mapping",
+      "name": "공간정보·정밀도로지도",
+      "description": "3차원 입체모형 구축, 표준 정밀도로지도 비교 등 공간정보 구축과 활용 문서",
+      "aliases": [
+        "공간정보",
+        "공간 정보",
+        "정밀도로지도",
+        "정밀 도로 지도",
+        "입체모형",
+        "high-definition map",
+        "high definition map",
+        "hd map",
+        "geospatial data",
+        "geospatial mapping",
+        "3d city model"
+      ],
+      "include": "공간 데이터나 고정밀 지도를 구축·검증·활용",
+      "exclude": "장소 이름이나 도로 사진만 제시",
+      "model_label": "geospatial information and high-definition mapping"
+    },
+    {
+      "id": "biomedical_ai",
+      "name": "의료·생체 신호",
+      "description": "뇌파 신호 기반 로봇 의수 제어, 수술 절차 코딩 등 의료 응용 문서",
+      "aliases": [
+        "의료 인공지능",
+        "의료 AI",
+        "생체 신호",
+        "생체신호",
+        "뇌파",
+        "로봇 의수",
+        "brain computer interface",
+        "brain-computer interface",
+        "biomedical signal",
+        "biomedical signals",
+        "surgical procedure coding",
+        "medical artificial intelligence"
+      ],
+      "include": "의료 작업이나 생체 신호 처리 모델을 분석",
+      "exclude": "일반적인 로봇 제어 또는 헬스케어 시장 소개",
+      "model_label": "biomedical AI and physiological signals"
+    }
+  ]
+}

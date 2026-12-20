@@ -1,0 +1,29 @@
+name: akasha-integrated
+services:
+  akasha:
+    build:
+      dockerfile: Dockerfile.integrated
+      target: ${AKASHA_INTEGRATED_TARGET:-integrated}
+    image: ${AKASHA_IMAGE:-akasha-local:integrated}
+    environment:
+      RH_KURE_AUTOINDEX: "on"
+    command:
+      - --bind-host
+      - 0.0.0.0
+      - --port
+      - "${AKASHA_PORT:-8765}"
+      - --ui-dir
+      - /opt/akasha/ui
+      - --guest-root
+      - /var/lib/akasha/temporary
+      - --topic-recommendations
+      - --topic-discovery
+      - --visual-layout-config
+      - /opt/akasha/layout/layout-config.json
+    volumes:
+      - type: bind
+        source: ${AKASHA_LAYOUT_MODEL_DIR:?Set the verified local s.onnx and heron model directory}
+        target: /opt/models/layout
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,16 @@
+# Overrides for the verified KURE E CPU runtime on top of the semantic image.
+annotated-doc==0.0.7
+anyio==4.16.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore==1.0.9
+httpx==0.29.0
+huggingface-hub==1.10.2
+markdown-it-py==4.3.0
+mdurl==0.1.2
+pygments==2.21.0
+rich==15.0.0
+sentence-transformers==6.0.0
+shellingham==1.5.4
+transformers==5.14.1
+typer==0.29.3

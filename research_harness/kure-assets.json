@@ -1,0 +1,17 @@
+{
+  "repo": "nlpai-lab/KURE-Sparse-nano",
+  "revision": "a2ad884bbb6e8d03f3b5f3973548047bdffb27d4",
+  "license": "apache-2.0",
+  "files": {
+    "1_ShiftedTopKSpladePooling/config.json": "266df613cd5daa1c9c01a27ac89b023efaf55407db6ccc6bab8763f562cc5689",
+    "README.md": "34be687891fc1f8371a4b6ef0e9e6f5f850d51eb4260c4a463f5512fb5ff84f9",
+    "config.json": "a837a628d8b482b6ba56af52efc20590d67cccffdf1e7a5618030a88dfda2a74",
+    "config_sentence_transformers.json": "d7555214740ea9d6f35b396fe11e4ee18d8fda59f913aa2666f572e3a1e4c941",
+    "model.safetensors": "d90ec7893b24d3c1a4db4be1a8f550f9b305dce546b339cbb72bdd95fe3ed602",
+    "modules.json": "b5f005bb18580417908201cd4b6ec31f152e3035d21f9328a475463f5e78ccc2",
+    "pooling.py": "10ad9c4147347bc59f6dc95ae765dc9ed8e2339d32296abe34116efc1604cd6d",
+    "sentence_bert_config.json": "d5416351e01d06e276a8e5cafbaad023baf0b504312dc842586dfb731c0e8abb",
+    "tokenizer.json": "58e7d1edd61000f576acd4fdc89ea269c44f4532b65bb42e52ef5165c1ea3c1a",
+    "tokenizer_config.json": "f463da4ed05c53f17f09e7f1bba6fb9e7b3762027c8e4b739066affac86e384e"
+  }
+}

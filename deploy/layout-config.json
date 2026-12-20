@@ -1,0 +1,13 @@
+{
+  "python": "/usr/local/bin/python",
+  "worker": "/opt/akasha/layout/layout_worker.py",
+  "small": "/opt/models/layout/s.onnx",
+  "heron": "/opt/models/layout/heron",
+  "cache": "/var/lib/akasha/temporary/layout",
+  "pythonpath": [
+    "/opt/akasha",
+    "/opt/akasha/layout"
+  ],
+  "auto_index": true,
+  "cpu_cores": 1
+}

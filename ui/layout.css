@@ -1,0 +1,379 @@
+/* ---- Motion that answers a press --------------------------------------------------- */
+/* Everything here follows something the person did (opened a menu, unfolded a panel, asked, pressed a place,
+   folded the sources) or shows where they are in a scrolling panel. Nothing moves when the page first opens,
+   and with "reduce motion" asked for every change below is made at once (the last block; motion.js). */
+
+/* The question picker opens at the search range button. */
+.source-facets[data-question]:popover-open { transition: opacity var(--dur-mid) var(--ease-enter); }
+@starting-style { .source-facets[data-question]:popover-open { opacity: 0; } }
+@keyframes unfold { from { opacity: 0; translate: 0 -6px; } }
+.scope-panel[open] > :not(summary) { animation: unfold var(--dur-panel) var(--ease-enter) backwards; }
+
+/* The first results arrive one after another: value cards, then the evidence, 40ms apart (six steps at most). */
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+.fact-card, .evidence > li { animation: rise var(--dur-panel) var(--ease-enter) backwards; }
+:is(.fact-list, .evidence) > :nth-child(2) { animation-delay: 40ms; }
+:is(.fact-list, .evidence) > :nth-child(3) { animation-delay: 80ms; }
+:is(.fact-list, .evidence) > :nth-child(4) { animation-delay: 120ms; }
+:is(.fact-list, .evidence) > :nth-child(5) { animation-delay: 160ms; }
+:is(.fact-list, .evidence) > :nth-child(n + 6) { animation-delay: 200ms; }
+
+.sources:not([data-deleting]) .registrations li {
+  grid-template-columns: var(--control-size) minmax(0, 1fr) auto;
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) 0;
+}
+.registrations li::before { justify-self: center; }
+.sources:not([data-deleting]) .source-head { grid-template-columns: minmax(0, 1fr) auto; }
+/* Give the tag action its own column so the document icon never changes on hover. */
+.sources:not([data-deleting]) .registrations li:has(.source-topic-suggest) {
+  grid-template-columns: var(--control-size) minmax(0, 1fr) auto var(--tag-size, var(--control-size));
+  column-gap: var(--space-xs); padding-inline-end: 0;
+}
+button.secondary.source-topic-suggest {
+  grid-column: 4; grid-row: 1; z-index: 1; align-self: center; justify-self: center; justify-content: center;
+  width: var(--control-size); height: var(--control-size); padding: 0; border-color: transparent; border-radius: 6px; background: transparent;
+  opacity: 0; pointer-events: none;
+}
+.registrations li { position: relative; }
+.registrations .source-topic-suggest::before { width: 18px; height: 18px; color: var(--ink-2); }
+.source-topic-suggest > span { display: none; }
+.registrations li:is(:hover, :focus-within, [aria-current="true"], :has(#source-topic-preview)) .source-topic-suggest {
+  opacity: 1; pointer-events: auto;
+}
+.registrations button.source-topic-suggest:not(:disabled):hover { background: var(--tonal); box-shadow: none; }
+@media (hover: none), (pointer: coarse) {
+  .sources > .panel-body:has(#source-active-tags:not([hidden])) { --tags-height: 48px; }
+  #source-active-tags button, .topic-links button.topic-link { min-height: 38px; }
+  .sources:not([data-deleting]) .registrations li { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 3px var(--library-check-inset); }
+  .registrations { --tag-size: var(--action-height); }
+  .registrations li button.secondary.source-topic-suggest {
+    width: var(--tag-size); height: var(--tag-size); opacity: 1; pointer-events: auto;
+  }
+}
+
+/* The head of a panel lifts off its content once the content has scrolled under it: a soft edge whose
+   strength follows the first 40px of scrolling. Where a panel does not scroll (one-column layout) or the
+   browser has no scroll timelines, there is no edge. */
+@keyframes head-lift { to { opacity: 1; } }
+@supports (animation-timeline: scroll()) and (timeline-scope: none) {
+  .panel { timeline-scope: --panel-body; }
+  .panel-body { scroll-timeline: --panel-body block; }
+  .panel > .panel-head { position: relative; z-index: 1; }
+  .panel > .panel-head::after {
+    content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 10px; pointer-events: none;
+    background: linear-gradient(rgb(0 0 0 / .13), transparent); opacity: 0;
+    animation: head-lift linear both; animation-timeline: --panel-body; animation-range: 0 40px;
+  }
+}
+
+/* Moves between two states of the page (motion.js sets data-moving on <html> for their length).
+   "panels": folding the sources. That panel slides out to (or in from) the left; the other two travel to
+   their new places, each showing its content unscaled and clipped to the moving panel.
+   "open": an original opens. The place that was pressed travels to the place label of the viewer. */
+:root[data-moving="panels"] .sources { view-transition-name: panel-sources; }
+:root[data-moving="panels"] .chat { view-transition-name: panel-chat; }
+:root[data-moving="panels"] .viewer { view-transition-name: panel-viewer; }
+/* 저장소 → 원문 확인 (app.js): a ready report can be dragged; the panel shows where it may be dropped. */
+#register-list li[draggable="true"] { cursor: pointer; }
+:root[data-dragging-report] .viewer iframe { pointer-events: none; }
+:root[data-dragging-report] .panel.viewer { outline: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: -6px; }
+.panel.viewer[data-drop] { outline: 2px solid var(--accent); outline-offset: -6px; background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+:root[data-moving="open"] :is([data-flying], #viewer-location) { view-transition-name: cited-place; }
+::view-transition-group(*) { animation-duration: var(--dur-panel); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-mid); }
+/* When an original opens, only the selected location moves. Keep a single live-looking briefing in view. */
+:root[data-moving="open"]::view-transition-old(root) { display: none; }
+:root[data-moving="open"]::view-transition-new(root) { animation: none; }
+/* The staying panels travel above the sources panel: it is uncovered as they move off it (or covered as they move
+   over it), never seen through them. */
+::view-transition-group(panel-chat), ::view-transition-group(panel-viewer) {
+  z-index: 1; overflow: clip; background: var(--surface);
+}
+/* Only the new picture of a staying panel is shown, at its own size from the top left: fading the old one over it
+   put every line of text in two places at once. Where the travelling panel is still wider than its new picture,
+   the panel's own surface shows. */
+::view-transition-old(panel-chat), ::view-transition-old(panel-viewer) { display: none; }
+::view-transition-new(panel-chat), ::view-transition-new(panel-viewer) {
+  width: 100%; height: 100%; object-fit: none; object-position: left top; animation: none;
+}
+@keyframes slide-out-left { to { translate: -24px 0; opacity: 0; } }
+@keyframes slide-in-left { from { translate: -24px 0; opacity: 0; } }
+::view-transition-old(panel-sources):only-child { animation: slide-out-left var(--dur-panel) var(--ease-exit) both; }
+::view-transition-new(panel-sources):only-child { animation: slide-in-left var(--dur-panel) var(--ease-enter) both; }
+@keyframes slide-out-right { to { translate: 24px 0; opacity: 0; } }
+@keyframes slide-in-right { from { translate: 24px 0; opacity: 0; } }
+::view-transition-old(panel-viewer):only-child {
+  display: block; animation: slide-out-right var(--dur-panel) var(--ease-exit) both;
+}
+::view-transition-new(panel-viewer):only-child { animation: slide-in-right var(--dur-panel) var(--ease-enter) both; }
+::view-transition-group(cited-place) { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .source-facets[data-question]:popover-open { transition: none; }
+  .scope-panel[open] > :not(summary), .fact-card, .evidence > li { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---- Loading stand-ins ------------------------------------------------------------- */
+/* Shapes for content whose frame is known and which arrives within a few seconds: the source rows before the
+   approved list comes (index.html), and the opened original before its preview does (viewer.js). They are
+   not read aloud; the status lines beside them say what is happening. For the first 160ms they stay unseen,
+   so a quick answer does not flash them. Waiting for an answer keeps its three dots: its shape is not known. */
+@keyframes skeleton-in { from { opacity: 0; } }
+@keyframes skeleton-pulse { 50% { opacity: .5; } }
+.skeleton { animation: skeleton-in 1ms var(--ease-enter) 160ms backwards; }
+.skeleton-rows i { display: flex; align-items: center; gap: 8px; padding: 9px 8px; }
+.skeleton-rows i::before, .skeleton-rows i::after, .viewer-skeleton i {
+  content: ""; display: block; border-radius: 4px; background: var(--chip);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton-rows i::before { flex: none; width: 20px; height: 20px; }
+.skeleton-rows i::after { width: 72%; height: 12px; }
+.skeleton-rows i:nth-child(even)::after { width: 48%; }
+#viewer-body > .viewer-skeleton { display: flex; flex-direction: column; flex: 1 0 auto; gap: var(--space-xs); }
+.viewer-skeleton .tools { height: var(--control-size); border-radius: var(--radius-md); }
+.viewer-skeleton .paper { flex: 1; min-height: 0; border-radius: var(--radius-sm); }
+@media (pointer: coarse) {
+  .viewer-skeleton .tools { height: var(--action-height); }
+}
+.viewer iframe[data-loading] { animation: skeleton-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-rows i::before, .skeleton-rows i::after, .viewer-skeleton i, .viewer iframe[data-loading] { animation: none; }
+}
+
+/* ---- Narrower screens ------------------------------------------------------------ */
+/* Two columns: the question keeps the full height on the left; sources and the viewer share the right.
+   Until an original is opened the source list has the room, afterwards the viewer does. */
+@media (max-width: 1180px) {
+  main, main[data-sources-folded], main[data-viewer-folded] {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "chat sources" "chat viewer";
+  }
+  .resizer { display: none; }
+  .sources { grid-area: sources; }
+  .chat { grid-area: chat; }
+  .viewer { grid-area: viewer; }
+  .viewer-empty { padding-block: 8px; }
+  main:not([data-sources-folded], [data-viewer-folded]):has(#viewer-body:not(:empty)) { grid-template-rows: minmax(264px, 48vh) minmax(0, 1fr); }
+  /* Sources folded: the viewer takes the whole right side. */
+  main[data-sources-folded] { grid-template-rows: minmax(0, 1fr); grid-template-areas: "chat viewer"; }
+  main[data-viewer-folded] { grid-template-rows: minmax(0, 1fr); grid-template-areas: "chat sources"; }
+  main[data-sources-folded][data-viewer-folded] { grid-template-areas: "chat"; }
+}
+/* Keep the source rows within reach when the original is open beside them. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  main:not([data-sources-folded], [data-viewer-folded]):has(#viewer-body:not(:empty)) .sources > .panel-body { --library-tools-top-space: 12px; }
+}
+@media (min-width: 761px) and (max-width: 1180px) and (max-height: 840px) {
+  main[data-sources-folded]:not([data-viewer-folded]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) and (max-height: 540px) {
+  /* The empty reader would leave less than one document row below the library tools. */
+  body:has(main:not([data-sources-folded])):not(:has(
+    #viewer-close:not([hidden]), #viewer-task:not([hidden]), #viewer-status:not(:empty),
+    #ai-doc-analysis:not([hidden]), #viewer-body:not(:empty)
+  ))
+    :is(#viewer-panel, #viewer-toggle) {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  /* Let the header scroll away before the list shrinks below its tools and first row. */
+  .sources { overflow-y: auto; overscroll-behavior: contain; }
+  .sources > .panel-head { flex: none; padding-block: var(--space-sm); gap: var(--space-xs); }
+  .sources > .panel-body { min-height: 128px; overscroll-behavior-y: auto; }
+  .sources .source-delete-tools { position: sticky; bottom: 0; z-index: 2; background: var(--surface); }
+  .sources > .panel-body:has(> .source-list-tools:not([hidden])) { scroll-padding-block-start: 0; }
+  .source-list-tools { position: static; }
+  .viewer > .panel-body { padding: var(--space-sm); }
+  .viewer > .panel-head { padding-block: 0; }
+}
+/* Mobile navigation shows one panel at a time without discarding its content. */
+@media (max-width: 760px) {
+  html, body { height: 100dvh; }
+  body > header { flex: none; }
+  #sources-toggle, #viewer-toggle { display: none; }
+  #source-register { width: auto; gap: 6px; padding-inline: 8px; font-size: 14px; }
+  header .chat-dock { --chat-right: 0px; --chat-left: 0px; inset-inline: 0; }
+  main[data-pane] > .panel { display: none; }
+  main[data-pane="sources"] > .sources, main[data-pane="viewer"] > .viewer, main[data-pane="chat"] > .chat {
+    display: flex; flex: 1;
+  }
+  .mobile-bar {
+    flex: none; display: flex; align-items: center; gap: var(--space-xs); background: var(--surface);
+    padding: var(--space-xs) max(var(--space-xs), env(safe-area-inset-right)) calc(var(--space-xs) + env(safe-area-inset-bottom)) max(var(--space-xs), env(safe-area-inset-left));
+    border-top: 1px solid var(--line);
+  }
+  #mobile-nav { display: grid; grid-template-columns: repeat(3, minmax(var(--action-height), 1fr)); flex: 1; }
+  #mobile-nav button {
+    min-height: 48px; padding: var(--space-xs); border: 0; border-radius: var(--radius-md);
+    background: transparent; color: var(--ink-2); box-shadow: none; font-size: 12px; line-height: 1.25;
+    flex-direction: column; align-items: center; justify-content: center; gap: var(--space-xs);
+  }
+  #mobile-nav button::before, .account-dock :is(#book-open, #settings-open)::before { width: 20px; height: 20px; }
+  #mobile-nav button[aria-current] { color: var(--scope-ink); background: var(--scope-bg); font-weight: 700; }
+  #mobile-nav button:focus-visible { outline-offset: -2px; }
+  header { --bar-height: 48px; }
+  .session-controls { max-width: 35vw; }
+  .ask-box { scroll-margin-bottom: 8px; }
+  header #identity-note { font-size: 11px; }
+  main, main[data-sources-folded] { display: flex; flex-direction: column; }
+  .panel-body { overscroll-behavior: contain; }
+  .composer { border-top: 1px solid var(--line); }
+  .sources { max-height: none; }
+  #register-list { max-height: none; }
+  .chat { --chat-gutter: 16px; }
+  .chat-empty { padding: 16px 0; }
+  .chat-empty .note { margin-bottom: 12px; }
+  .examples button.secondary { padding: var(--space-md); gap: var(--space-sm); font-size: 14px; }
+  #viewer-body > iframe { flex: 1 1 320px; height: auto; }
+}
+@media (max-width: 350px) {
+  /* Leave room for the controls even with a non-overlay vertical scrollbar. */
+  .composer { padding-inline: 10px; }
+  .ask-box { padding-inline: 6px; }
+}
+@media (max-width: 430px) {
+  /* On a phone the count stays out of the menu; the form itself says how many reports it covers. */
+  .tab-coverage { display: none; }
+  .panel-head, .panel-body { padding-inline: 14px; }
+  .sources { --library-body-gutter: 14px; }
+}
+
+/* ---- Condition search and original-value explorer -------------------------------- */
+.research-catalog, .research-operation-head, .research-actions, .research-choices, .research-inline {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+}
+.research-catalog { justify-content: space-between; }
+.research-catalog .status, #research-input-status { margin: 0; }
+.research-catalog .status:empty, #research-input-status:empty { display: none; }
+.research-catalog button { padding-inline: 12px; }
+#research-fields, #research-original-fields, .research-operation, .research-target, .research-calculations {
+  min-inline-size: 0; margin: 0; border: 0; padding: 0;
+}
+.research-operation { margin-bottom: 12px; padding: 10px 16px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.research-operation > legend { padding: 0 6px; font-weight: 600; }
+.research-operation-head { justify-content: space-between; margin-bottom: 8px; }
+.research-operation-head button { align-self: end; }
+.research-operation-body > label, .research-target + .research-target, .research-calculations { margin-top: 12px; }
+.research-target > legend, .research-calculations > legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.research-target { padding: 10px 12px 12px; border-radius: 12px; background: var(--surface-2); }
+.research-advanced summary { margin: 7px 0 2px; color: var(--accent); font-size: 13px; }
+.research-advanced[open] summary { margin-bottom: 8px; }
+.research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.research-grid label, .research-grid select, .research-grid input { min-width: 0; }
+.research-choices { margin-bottom: 8px; }
+.research-choices label { flex-direction: row; align-items: center; gap: 4px; }
+.research-inline { flex-direction: row; margin-top: 8px; }
+.research-actions { margin-bottom: 8px; }
+.research-output, .research-applied { margin: 0 0 14px; }
+.research-data, .research-applied ol { margin: 6px 0; padding: 0; list-style: none; }
+.research-data > li, .research-applied ol > li { padding: 8px 0; border-top: 1px solid var(--line); }
+.research-fact-heading, .research-source-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.research-fact-heading { justify-content: space-between; }
+.research-value { font-family: var(--figure); font-size: 1.2em; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.research-original { color: var(--ink-2); font-size: .7em; font-weight: 400; }
+.research-conflicts, .research-observations { padding: 12px 16px; border-radius: 12px; background: var(--notice); }
+.original-value-context {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px;
+  margin: 6px 0; color: var(--ink-2); font-size: 13px;
+}
+.original-value-context dd { margin: 0; }
+.original-value-notes { font-size: 13px; }
+.original-value-notes ul { margin: 0 0 8px; padding-inline-start: 20px; }
+.research-check-label { display: block; margin-top: 4px; font-size: 13px; }
+.research-check-label + .research-reason { margin-top: 0; }
+#research-original-fields [role="status"]:empty { display: none; }
+.research-applied-conditions { margin: 3px 0; padding-left: 20px; color: var(--ink-2); font-size: 13px; }
+.research-outcome { margin-inline-start: 8px; color: var(--ink-2); font-size: 13px; }
+[data-status="withheld"] .research-outcome { color: var(--bad); }
+#research-filters-status, #research-result { overflow-wrap: anywhere; }
+@media (max-width: 430px) {
+  .research-grid { grid-template-columns: minmax(0, 1fr); }
+  .research-fact-heading { display: block; }
+  .research-fact-heading strong { display: block; }
+}
+
+/* ---- Icons (Lucide, files under icons/) ------------------------------------------ */
+/* An element names its icon with data-icon; the glyph is a mask filled with the text colour, so it follows
+   light and dark and the state of the control it sits in. */
+[data-icon]::before, .shelf > summary::before, .registrations li::before, .source-state::before {
+  content: ""; flex: none; background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+[data-icon]::before { width: 1.15em; height: 1.15em; }
+.registrations li::before { background-color: var(--doc); }
+:is(button, a, summary)[data-icon] { display: inline-flex; align-items: center; gap: 6px; }
+button.icon-button, button.secondary.icon-button {
+  align-self: center; justify-content: center; width: var(--control-size); height: var(--control-size); padding: 0; border-color: transparent; color: var(--ink-2);
+  border-radius: 7px;
+}
+button.icon-button:not(:disabled):hover { color: var(--ink); background: var(--tonal); box-shadow: none; }
+button.icon-button:not(:disabled):active { background: var(--outline); }
+.source-actions button.danger-action:not(:disabled):hover { color: var(--bad); background: var(--notice); }
+.source-actions button.icon-button {
+  flex: none; width: var(--source-action-size); height: var(--source-action-size); border-radius: 7px;
+}
+.icon-button::before { width: 18px; height: 18px; }
+:is(#mode-toggle, #settings-open, #source-register, #register-first-open, #chat-new)::before { width: 20px; height: 20px; }
+[data-icon="chat"] { --icon: url("icons/akasha-chat.svg"); }
+[data-icon="ak-new-chat"] { --icon: url("icons/akasha-new-chat.svg"); }
+[data-icon="ak-add-document"] { --icon: url("icons/akasha-add-document.svg"); }
+[data-icon="ak-search-controls"] { --icon: url("icons/akasha-search-controls.svg"); }
+[data-icon="ak-find-reports"] { --icon: url("icons/akasha-find-reports.svg"); }
+[data-icon="ak-find-passage"] { --icon: url("icons/akasha-find-passage.svg"); }
+[data-icon="ak-summary"] { --icon: url("icons/akasha-summary.svg"); }
+[data-icon="ak-edit"] { --icon: url("icons/akasha-edit.svg"); }
+[data-icon="ak-stop"] { --icon: url("icons/akasha-stop.svg"); }
+[data-icon="ak-more"] { --icon: url("icons/akasha-more.svg"); }
+[data-icon="ak-compare"] { --icon: url("icons/akasha-compare.svg"); }
+[data-icon="ak-follow-up"] { --icon: url("icons/akasha-follow-up.svg"); }
+[data-icon="ak-copy-table"] { --icon: url("icons/akasha-copy-table.svg"); }
+[data-icon="ak-topic"] { --icon: url("icons/akasha-topic.svg"); }
+[data-icon="tag"] { --icon: url("icons/akasha-filter-tag.svg"); }
+[data-icon="ak-scope"] { --icon: url("icons/akasha-scope.svg"); }
+[data-icon="ak-access"] { --icon: url("icons/akasha-access.svg"); }
+[data-icon="ak-storage"] { --icon: url("icons/akasha-storage.svg"); }
+[data-icon="ak-local"] { --icon: url("icons/akasha-local.svg"); }
+[data-icon="arrow-down"] { --icon: url("icons/arrow-down.svg"); }
+[data-icon="arrow-up"] { --icon: url("icons/arrow-up.svg"); }
+[data-icon="book-open"] { --icon: url("icons/book-open.svg"); }
+[data-icon="chart-column"] { --icon: url("icons/chart-column.svg"); }
+[data-icon="check"] { --icon: url("icons/check.svg"); }
+[data-icon="chevron-down"] { --icon: url("icons/chevron-down.svg"); }
+[data-icon="chevron-left"] { --icon: url("icons/chevron-left.svg"); }
+[data-icon="chevron-right"] { --icon: url("icons/chevron-right.svg"); }
+[data-icon="chevrons-up-down"] { --icon: url("icons/chevrons-up-down.svg"); }
+[data-icon="circle-alert"] { --icon: url("icons/circle-alert.svg"); }
+[data-icon="circle-check"] { --icon: url("icons/circle-check.svg"); }
+[data-icon="clock"] { --icon: url("icons/clock.svg"); }
+[data-icon="command"] { --icon: url("icons/command.svg"); }
+[data-icon="copy"] { --icon: url("icons/copy.svg"); }
+[data-icon="corner-down-left"] { --icon: url("icons/corner-down-left.svg"); }
+[data-icon="download"] { --icon: url("icons/download.svg"); }
+[data-icon="external-link"] { --icon: url("icons/external-link.svg"); }
+[data-icon="file-search"] { --icon: url("icons/file-search.svg"); }
+[data-icon="file-plus"] { --icon: url("icons/file-plus.svg"); }
+[data-icon="file-text"] { --icon: url("icons/file-text.svg"); }
+[data-icon="file-type"] { --icon: url("icons/file-type.svg"); }
+[data-icon="grip-vertical"] { --icon: url("icons/grip-vertical.svg"); }
+[data-icon="library"] { --icon: url("icons/library.svg"); }
+[data-icon="list-filter"] { --icon: url("icons/list-filter.svg"); }
+[data-icon="loader-circle"] { --icon: url("icons/loader-circle.svg"); }
+[data-icon="map-pin"] { --icon: url("icons/map-pin.svg"); }
+[data-icon="messages-square"] { --icon: url("icons/messages-square.svg"); }
+[data-icon="panel-left"] { --icon: url("icons/panel-left.svg"); }
+[data-icon="plus"] { --icon: url("icons/plus.svg"); }
+[data-icon="presentation"] { --icon: url("icons/presentation.svg"); }
+[data-icon="rotate-ccw"] { --icon: url("icons/rotate-ccw.svg"); }
+[data-icon="search"] { --icon: url("icons/search.svg"); }
+[data-icon="settings"] { --icon: url("icons/settings.svg"); }
+[data-icon="sparkles"] { --icon: url("icons/sparkles.svg"); }
+[data-icon="table-2"] { --icon: url("icons/table-2.svg"); }
+[data-icon="trash"] { --icon: url("icons/trash.svg"); }
+[data-icon="upload"] { --icon: url("icons/upload.svg"); }
+[data-icon="x"] { --icon: url("icons/x.svg"); }
+[data-icon="zoom-in"] { --icon: url("icons/zoom-in.svg"); }
+[data-icon="zoom-out"] { --icon: url("icons/zoom-out.svg"); }

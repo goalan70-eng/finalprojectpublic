@@ -1,0 +1,19 @@
+# Compose the verified local CPU runtimes. The application always comes from this checkout.
+FROM akasha-pqc-runtime:4.1.1-node24.20.0 AS crypto
+FROM akasha-local:kure-preindexed-verification AS sparse
+FROM akasha-source-nav:readiness-local AS integrated
+COPY --from=crypto /usr/local/bin/node /usr/local/bin/node
+COPY --from=crypto /opt/akasha-crypto /opt/akasha-crypto
+COPY pqc_runtime/ pqc_runtime/
+COPY deploy/layout/*.py layout/
+COPY deploy/layout-config.json layout/
+COPY research_harness/ research_harness/
+COPY ui/ ui/
+ENV AKASHA_PQC_OPENSSL=/opt/akasha-crypto/bin/openssl
+ENV NVIDIA_VISIBLE_DEVICES=void CUDA_VISIBLE_DEVICES=-1 RH_DENSE_DEVICE=cpu RH_RERANK_DEVICE=cpu
+USER 10001:10001
+
+# The detector subprocess resets PYTHONPATH to keep its original Transformers version.
+FROM integrated AS integrated-kure
+COPY --link --from=sparse /usr/local/lib/python3.12/site-packages/ /opt/kure-packages/
+ENV PYTHONPATH=/opt/kure-packages

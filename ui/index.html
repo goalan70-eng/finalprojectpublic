@@ -1,0 +1,1678 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-src 'self' blob:; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Akasha</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="questions.css">
+  <link rel="stylesheet" href="results.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="settings.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="shell.js"></script>
+  <script type="module" src="book-layer.js"></script>
+  <script type="module" src="start.js"></script>
+  <link rel="stylesheet" href="book.css">
+  <script defer src="file-notice.js"></script>
+  <script defer src="book.js"></script>
+</head>
+<body>
+  <h1 class="visually-hidden">Akasha</h1>
+  <span id="answer-arrival" class="visually-hidden" role="status" aria-atomic="true"></span>
+  <header>
+    <div class="workspace-nav" role="group" aria-label="작업 화면 탐색">
+      <button id="sources-toggle" type="button" class="secondary icon-button" data-icon="panel-left"
+              aria-label="문서 목록 숨기기" title="문서 목록 숨기기 (Ctrl+B)" aria-controls="sources-panel" aria-expanded="true"
+              aria-keyshortcuts="Control+B Meta+B"></button>
+      <button id="book-open" class="start-link" type="button" data-icon="book-open" aria-haspopup="dialog"
+              aria-controls="book-layer" aria-label="소개" title="Akasha 소개 펼치기"><span>소개</span></button>
+    </div>
+    <div class="chat-dock">
+      <button id="chat-tabs-toggle" type="button" class="secondary" hidden
+              popovertarget="chat-tabs" aria-controls="chat-tabs" aria-expanded="false">
+        <span id="chat-tabs-title"></span>
+      </button>
+      <div id="chat-tabs" class="chat-tabs" role="tablist" aria-label="대화 탭"></div>
+      <button id="chat-new" class="secondary icon-button chat-new" type="button" data-icon="ak-new-chat"
+              aria-label="새 대화" title="새 대화"></button>
+      <div id="chat-history" class="chat-history" hidden>
+        <button id="history-toggle" class="secondary icon-button" type="button" data-icon="clock"
+                aria-label="질문 기록" title="질문 기록" aria-expanded="false" aria-controls="history-panel" popovertarget="history-panel"></button>
+        <div id="history-panel" class="panel-popover" popover="auto" aria-labelledby="history-caption">
+          <strong id="history-caption">질문 기록</strong>
+          <ol id="chat-history-list"></ol>
+        </div>
+      </div>
+    </div>
+    <div class="session-controls">
+      <span id="online-count" hidden role="status" title="같은 브라우저의 여러 탭은 한 명으로 표시됩니다."></span>
+      <button id="entry-lock" class="secondary icon-button" data-icon="shield" type="button" hidden
+              aria-label="화면 잠금" title="화면 잠금"></button>
+      <p id="identity-note" class="note" hidden></p>
+      <button id="logout-button" class="secondary" type="button" hidden>로그아웃</button>
+      <p id="logout-feedback" class="status" role="status"></p>
+    </div>
+    <div class="header-links">
+      <button id="viewer-toggle" class="secondary icon-button" type="button" data-icon="panel-left"
+              aria-label="원문 접기" title="원문 접기" aria-controls="viewer-panel" aria-expanded="true"></button>
+    </div>
+  </header>
+
+  <!-- Three panels side by side: 저장소 (sources; 출처 until 2026-12-09) · 질문과 답 (question and answer) · 원문 확인 (source viewer).
+       Each panel scrolls on its own; the question box stays at the foot of the middle panel. -->
+  <main>
+    <section id="sources-panel" class="panel sources" aria-labelledby="register-title">
+      <div class="panel-head">
+        <h2 id="register-title" class="visually-hidden">문서 목록</h2>
+        <form id="source-search" role="search" aria-label="목록에서 찾기">
+          <label for="source-filter" class="visually-hidden">문서 목록 검색</label>
+          <div class="source-search-field">
+            <input id="source-filter" type="search" placeholder="문서 검색" autocomplete="off" maxlength="200"
+                   aria-controls="register-list" aria-describedby="source-search-status" aria-keyshortcuts="Control+K Meta+K" title="문서 제목·본문 검색 (Ctrl+K)">
+            <button type="submit" class="secondary icon-button" data-icon="search" aria-label="목록 검색" title="목록 검색"></button>
+          </div>
+          <button type="button" id="skip-to-question" class="secondary" aria-controls="question" hidden>질문 입력으로 건너뛰기</button>
+        </form>
+        <p id="source-search-status" class="status" role="status"></p>
+        <p id="hidden-upload" class="note" role="status" hidden></p>
+        <div class="library-toolbar">
+          <div class="library-counts">
+            <span id="register-summary" class="register-summary" role="status">문서 확인 중</span>
+            <span id="library-scope" role="status" hidden></span>
+          </div>
+          <div class="source-actions" role="group" aria-label="문서 작업">
+            <button id="source-register" type="button" class="secondary icon-button" data-icon="ak-add-document" aria-label="문서 추가"
+                    aria-haspopup="dialog" aria-controls="register-panel" title="문서 추가"><span>문서 추가</span></button>
+            <button id="source-delete" type="button" class="secondary icon-button danger-action" data-icon="trash"
+                    aria-label="삭제할 문서 선택" aria-pressed="false" aria-controls="source-delete-tools"
+                    title="삭제할 문서 선택" hidden disabled></button>
+            <button id="source-compare" type="button" class="secondary icon-button" data-icon="columns"
+                    aria-label="판본 비교" aria-haspopup="dialog" aria-controls="library-tools" title="판본 비교" hidden></button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="source-list-tools" class="source-list-tools" hidden>
+          <div class="source-head" role="group" aria-label="문서 목록 도구">
+            <span class="sort-field" data-icon="chevron-down">
+              <select id="source-sort" aria-label="문서 정렬" aria-controls="register-list">
+                <option value="">기본 순서</option>
+                <option value="recent:desc">최신순</option>
+                <option value="recent:asc">오래된순</option>
+                <option value="references:desc">참조 많은 순</option>
+                <option value="references:asc">참조 적은 순</option>
+                <option value="title:asc">가나다순</option>
+                <option value="title:desc">가나다 역순</option>
+              </select>
+            </span>
+            <button id="source-filter-open" type="button" class="link" data-icon="list-filter" popovertarget="source-facets" title="문서 목록만 필터링"
+                    aria-expanded="false" aria-controls="source-facets">필터<span id="source-facet-count" hidden></span></button>
+            <label class="delete-target master-target" title="보이는 삭제 가능 문서 전체 선택">
+              <input id="source-delete-all" class="source-master-select" type="checkbox" aria-controls="register-list"
+                     aria-label="보이는 삭제 가능 문서 전체 선택" hidden disabled>
+            </label>
+          </div>
+          <div id="source-active-tags" role="group" aria-label="적용한 태그와 분류" hidden></div>
+        </div>
+        <div id="source-facets" class="source-facets" popover="auto" role="group" aria-labelledby="source-facet-title">
+          <div class="source-facet-card">
+            <div class="facet-content">
+            <div class="facet-heading">
+              <strong id="source-facet-title">목록 필터</strong>
+              <button id="source-facet-reset" type="button" class="link" hidden>모두 해제</button>
+            </div>
+            <div id="ask-options" hidden>
+              <select id="scope-group-by" aria-label="문서 묶음 기준" aria-controls="question-document-list">
+                <option value="topic">태그별</option>
+                <option value="format">파일 형식별</option>
+                <option value="doc_type">문서 유형별</option>
+                <option value="year">발행 연도별</option>
+                <option value="language">언어별</option>
+              </select>
+              <button type="button" class="link" id="pick-filters" data-icon="list-filter"
+                      aria-controls="scope-conditions" aria-expanded="false">세부 조건</button>
+            </div>
+            <div id="scope-conditions">
+              <div id="picker-direct-info" class="facet-heading" hidden>
+                <span></span>
+                <button id="picker-clear-selection" class="link" type="button">직접 선택 해제</button>
+              </div>
+              <section id="search-tags-panel" aria-labelledby="search-tags-title" hidden>
+                <div class="facet-heading">
+                  <strong id="search-tags-title">주제 태그</strong>
+                  <span id="search-tags-hint">하나라도 포함</span>
+                </div>
+                <label class="tag-query" data-icon="search">
+                  <input type="search" id="tag-query" autocomplete="off" aria-label="태그 검색"
+                         placeholder="태그 검색" aria-controls="search-tags-items">
+                </label>
+                <div id="search-tags-items" role="group" aria-labelledby="search-tags-title"></div>
+                <p id="tag-query-empty" class="note" role="status" hidden>일치하는 태그가 없습니다.</p>
+              </section>
+              <details id="source-classification" class="scope-panel" hidden>
+                <summary data-icon="list-filter">분류 및 제외 조건</summary>
+                <div id="scope-chips" class="chips" role="group" aria-label="업무 분류 조건"></div>
+              </details>
+              <div class="source-facet-fields">
+                <label id="source-topic-field">태그 <select id="source-topic-filter"></select></label>
+                <label id="source-type-field" hidden>문서 종류 <select id="source-type-filter"></select></label>
+                <label>파일 형식 <select id="source-format-filter"></select></label>
+                <label id="source-state-field">목록 상태 <select id="source-state-filter"></select></label>
+              </div>
+            </div>
+            <section id="question-documents" aria-label="질문할 문서" hidden>
+              <div id="picker-filter-info" class="facet-heading" hidden>
+                <span></span>
+                <button type="button" id="picker-clear-filters" class="link">필터 해제</button>
+              </div>
+              <label class="tag-query" data-icon="search">
+                <input type="search" id="question-document-query" placeholder="문서 제목 또는 태그 검색"
+                       autocomplete="off" aria-label="문서 제목 또는 태그 검색" aria-controls="question-document-list">
+              </label>
+              <label class="pick-shown"><input type="checkbox" id="scope-select-shown" aria-controls="question-document-list">
+                <span id="pick-shown-label">전체 선택</span>
+                <span id="picker-counts" role="status" aria-atomic="true" hidden></span>
+              </label>
+              <div id="question-document-list" role="group" aria-label="문서 목록" aria-describedby="document-pick-keys"></div>
+              <span id="document-pick-keys" class="visually-hidden">위아래 방향키로 이동하고 스페이스로 선택하세요. 좌우 방향키로 묶음을 접고 펼칠 수 있습니다.</span>
+              <p id="question-document-empty" class="note" hidden></p>
+            </section>
+            </div>
+            <p class="note" id="question-filter-note" role="status" hidden></p>
+            <div class="facet-footer">
+              <span id="search-tags-status" role="status"></span>
+              <button type="button" id="picker-selected" class="link" aria-pressed="false"
+                      aria-controls="question-document-list" hidden></button>
+              <button type="button" id="question-filter-cancel" class="link" hidden>취소</button>
+              <button id="search-tags-done" type="button" aria-describedby="question-filter-note">완료</button>
+            </div>
+          </div>
+        </div>
+        <section id="topic-recommendation-panel" aria-labelledby="topic-recommendation-heading" hidden>
+          <div class="row">
+            <h3 id="topic-recommendation-heading" tabindex="-1"></h3>
+            <button id="topic-recommendation-close" type="button" class="secondary icon-button" data-icon="x" aria-label="태그 관리 닫기"></button>
+          </div>
+          <div id="topic-applied-tags" class="topic-links" role="group" aria-label="이 문서의 태그" hidden></div>
+          <button type="button" id="topic-document-edit" class="secondary" data-icon="ak-topic" aria-expanded="false" aria-controls="topic-document-editor">태그 추가·수정</button>
+          <p id="document-tag-status" class="status" role="status"></p>
+          <div id="topic-document-editor"></div>
+          <div id="topic-suggestions">
+            <strong>추천 태그</strong>
+            <p id="topic-recommendation-status" class="status" role="status"></p>
+            <button id="review-pending-topics" type="button" class="secondary" hidden>대기 중인 추천 함께 검토</button>
+            <ul id="topic-recommendation-list"></ul>
+          </div>
+        </section>
+        <p id="preview-notice" class="note" hidden>생략된 수치는 원문에서 확인하세요.</p>
+        <div id="register-list" class="library" role="group" aria-label="승인된 원본별 현재 조회 상태">
+          <!-- Row shapes until the approved list arrives (app.js replaces them). Not read aloud: the line in
+               the panel head says the list is being checked. -->
+          <div class="skeleton skeleton-rows" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <!-- Only while a row carries a state mark (app.js renderSources, 2026-12-10). -->
+        <p id="state-note" class="note list-note" hidden>등록이 완료된 문서는 이전 판본도 검색할 수 있습니다.</p>
+      </div>
+      <div id="source-delete-tools" class="source-delete-tools" hidden>
+        <div class="row">
+          <button id="source-delete-confirm" type="button" class="danger-button" disabled>선택 삭제</button>
+          <button id="source-delete-cancel" type="button" class="secondary">취소</button>
+        </div>
+      </div>
+      <p id="source-delete-status" class="status" role="status"></p>
+      <div class="panel-foot">
+        <details id="document-tasks" class="document-tasks" hidden>
+          <summary>
+            <span class="task-spinner" aria-hidden="true"></span>
+            <span id="document-tasks-summary"></span>
+            <span class="task-chevron" data-icon="chevron-down" aria-hidden="true"></span>
+          </summary>
+          <ul id="document-task-list" aria-label="문서 처리 상태"></ul>
+          <p id="document-task-error" class="status error" role="status" hidden></p>
+        </details>
+        <p id="document-task-announcement" class="visually-hidden" role="status"></p>
+        <!-- One account control moves between this footer, the folded header and the mobile dock. -->
+        <div id="account" class="account" hidden>
+          <button id="account-button" type="button" class="account-button" aria-haspopup="listbox" aria-expanded="false"
+                  aria-controls="grade-menu" title="내 등급 바꾸기">
+            <span class="avatar" aria-hidden="true">게</span>
+            <span class="account-text"><span class="account-name">게스트</span>
+              <span class="visually-hidden"> · </span><span id="account-grade" class="account-grade"></span></span>
+            <span class="account-chevron" data-icon="chevrons-up-down" aria-hidden="true"></span>
+          </button>
+          <button id="settings-open" type="button" class="secondary icon-button" data-icon="settings"
+                  aria-label="설정" aria-haspopup="dialog" aria-controls="settings-panel" title="설정"><span>설정</span></button>
+          <ul id="grade-menu" class="grade-menu" role="listbox" aria-label="내 등급" tabindex="-1" hidden></ul>
+        </div>
+      </div>
+    </section>
+    <div class="resizer" role="separator" aria-orientation="vertical" tabindex="0" data-resize="sources"
+         aria-label="문서 목록 너비 조절 (좌우 화살표)" title="끌어서 폭 조절 · 두 번 눌러 되돌리기"></div>
+
+    <section id="chat-panel" class="panel chat" aria-label="질문과 답">
+      <div class="panel-body" id="chat-body" role="tabpanel" tabindex="0">
+        <!-- Shown until the first question is asked (styles.css hides it once a question or a result is on screen). -->
+        <div id="chat-empty" class="chat-empty">
+          <div class="chat-brand" aria-hidden="true">Akasha</div>
+          <p id="preparing-documents" class="note" role="status" hidden>문서를 준비하고 있어요. 준비된 문서부터 검색할 수 있습니다.</p>
+          <p id="workspace-feedback" class="note" role="status"></p>
+          <!-- With nothing to search yet, the way to registration stands here instead of the invitation
+               (app.js shows one or the other). -->
+          <div id="register-first" hidden>
+            <p class="note">질문할 문서를 먼저 추가하세요.</p>
+            <button id="register-first-open" type="button" data-icon="ak-add-document"
+                    aria-haspopup="dialog" aria-controls="register-panel">문서 추가</button>
+          </div>
+          <div id="chat-invite" hidden>
+          <h2 class="chat-welcome"><span>어떤 문서를 찾으시나요?</span> <span>아니면 어떤 문서를 요약해 드릴까요?</span></h2>
+          <p id="question-guide" class="note" hidden>검색 범위에서 질문할 문서를 다시 선택하세요.</p>
+          <div id="question-examples" class="examples" role="group" aria-label="질문 예시 (누르면 입력창에 채워짐)">
+            <!-- One set per answer kind (app.js shows the set of the kind in use): 보고서 검색 finds table values
+                 and places in the reports; comparing and explaining across reports needs the AI reader. -->
+            <button type="button" class="secondary example" data-kind="search">주요 결과를 다룬 문서를 찾아 줘.</button>
+            <button type="button" class="secondary example" data-kind="search">결론이 나오는 부분을 찾아 줘.</button>
+            <button type="button" class="secondary example" data-kind="search">향후 계획이 나오는 부분을 찾아 줘.</button>
+            <button type="button" class="secondary example" data-kind="ai" hidden>이 문서의 핵심 내용은 뭐야?</button>
+            <button type="button" class="secondary example" data-kind="ai" hidden>주요 수치와 출처를 정리해 줘.</button>
+            <button type="button" class="secondary example" data-kind="ai" hidden>결론의 근거를 설명해 줘.</button>
+          </div>
+          </div>
+          <aside id="shortcut-hint" aria-labelledby="shortcut-hint-title" hidden>
+            <div class="shortcut-heading">
+              <strong id="shortcut-hint-title">자주 쓰는 단축키</strong>
+              <button id="shortcut-hint-all" type="button" class="link" aria-label="단축키 전체 보기"
+                      aria-haspopup="dialog" aria-controls="settings-panel">전체 보기</button>
+              <button id="shortcut-hint-close" type="button" class="secondary icon-button" data-icon="x"
+                      aria-label="단축키 안내 닫기" title="단축키 안내 닫기"></button>
+            </div>
+            <dl class="shortcut-list"></dl>
+          </aside>
+        </div>
+
+        <!-- One interactive result, with the rest of the conversation in chronological order. -->
+        <div id="thread-before" class="thread"></div>
+        <p id="asked-question" class="asked" hidden></p>
+        <!-- While the answer is being prepared (app.js shows the same words as the status line). -->
+        <p id="chat-pending" class="pending" role="status" hidden><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="chat-pending-text"></span><span id="chat-elapsed" aria-hidden="true"></span></p>
+
+        <section id="search-help" class="card search-help" aria-labelledby="search-help-title" hidden>
+          <h2 id="search-help-title" tabindex="-1"></h2>
+          <div class="search-help-footer">
+            <div id="search-help-actions" class="search-help-actions"></div>
+            <p id="search-help-text" class="note" hidden></p>
+          </div>
+        </section>
+
+        <section id="reading-section" class="card" aria-labelledby="reading-title" hidden>
+          <h2 id="reading-title" class="visually-hidden" tabindex="-1">답변</h2>
+          <div id="reading-body"></div>
+        </section>
+
+        <section id="digest-section" class="card" aria-labelledby="digest-title" hidden>
+          <h2 id="digest-title" tabindex="-1">핵심 정리</h2>
+          <p id="digest-status" class="status" role="status" aria-live="polite"></p>
+          <ol id="digest-list" class="digest-list" aria-label="자료별 핵심 정리"></ol>
+        </section>
+
+        <section id="documents-section" class="card" aria-labelledby="documents-title" hidden>
+          <h2 id="documents-title" tabindex="-1">찾은 자료</h2>
+          <div id="documents-body"></div>
+        </section>
+
+        <section id="answer-section" class="card" aria-labelledby="answer-title" hidden>
+          <div class="answer-head">
+            <h2 id="answer-title" tabindex="-1">생성한 답</h2>
+          </div>
+          <div id="answer-text" class="prewrap"></div>
+          <p id="answer-model" class="note" hidden></p>
+          <div id="research-result" hidden></div>
+          <ul id="answer-citations" class="citations"></ul>
+          <div class="answer-tools">
+            <div class="copy-row" id="answer-actions"></div>
+            <button id="answer-summary-counts" class="link" type="button" aria-expanded="false"
+                    aria-controls="evidence-group" hidden></button>
+          </div>
+          <details id="answer-method" class="search-method" hidden>
+            <summary>확인 방식</summary>
+            <p id="answer-meta" class="note"></p>
+            <p id="answer-citation-hint" class="note"></p>
+          </details>
+        </section>
+
+        <section id="comparison-section" class="card" aria-labelledby="comparison-title" hidden>
+          <h2 id="comparison-title" tabindex="-1">비교 표 · 그래프</h2>
+          <div id="comparison-body"></div>
+        </section>
+
+        <section id="evidence-section" class="card" aria-labelledby="evidence-title" hidden>
+          <div class="answer-head">
+            <h2 id="evidence-title" tabindex="-1">검색 결과</h2>
+          </div>
+          <p id="generation-notice" class="notice" hidden></p>
+          <div id="evidence-notices"></div>
+          <div id="evidence-group" class="evidence-group">
+            <ol id="evidence-list" class="evidence"></ol>
+            <button id="other-hits" class="link other-hits" type="button" aria-expanded="false"
+                    aria-controls="other-evidence" hidden></button>
+            <ol id="other-evidence" class="evidence" hidden></ol>
+          </div>
+          <div id="result-tools" class="answer-tools"></div>
+        </section>
+        <div id="thread-after" class="thread"></div>
+      </div>
+
+      <div class="composer" id="composer" data-no-documents>
+        <div id="thread-position" hidden>
+          <span></span>
+          <button type="button" class="link">최근 답변으로</button>
+        </div>
+        <div class="composer-navigation">
+          <div class="chat-jump">
+            <button id="jump-latest" type="button" class="link" data-icon="arrow-down"
+                    aria-label="대화 맨 아래로" title="대화 맨 아래로" aria-controls="chat-body" hidden><span>맨 아래로</span></button>
+          </div>
+          <div id="target-difference" role="status" hidden><span></span>
+            <button type="button" class="link" id="cancel-question-edit" aria-keyshortcuts="Escape" hidden>수정 취소</button>
+            <button type="button" class="link" id="retry-original" hidden>원래 범위로 재시도</button>
+            <button type="button" class="link" id="use-answer-target">답변 문서로 변경</button>
+          </div>
+        </div>
+        <div id="scope-warning" role="status" hidden><span></span>
+          <button id="choose-again" type="button" class="link" hidden>다시 선택</button>
+          <button id="release-selection" type="button" class="link">선택 해제</button>
+        </div>
+        <div class="ask-box">
+          <form id="search-form">
+            <button type="button" class="link" id="restore-draft" hidden>작성하던 초안으로 돌아가기</button>
+            <label for="question" class="visually-hidden">질문 입력</label>
+            <textarea id="question" name="question" rows="1" data-limit="2000" aria-describedby="question-length external-reader-note command-hint"
+                      aria-controls="command-list" aria-autocomplete="list" aria-haspopup="listbox" required
+                      placeholder="검색어나 질문을 입력하세요. /로 메뉴 열기"></textarea>
+            <span id="command-hint" role="status" hidden></span>
+            <span id="question-length" class="note" role="status" hidden></span>
+            <button id="chat-revoke" class="link" type="button" hidden>문서 공유 해제</button>
+            <span id="external-reader-note" class="note" role="status" hidden></span>
+          </form>
+          <div class="composer-toolbar">
+            <div id="answer-kinds" class="query-modes answer-kinds" role="group" aria-label="답 방식" hidden>
+              <button id="kind-ai" type="button" class="secondary" data-open-ai aria-haspopup="dialog"
+                      aria-controls="settings-panel">AI 챗봇</button>
+              <button id="structured-mode" type="button" class="secondary" aria-pressed="false" disabled hidden
+                      aria-controls="research-form" title="지표·기업·기간별로 표의 값을 조회하고 비교합니다.">조건 선택 검색</button>
+              <button id="kind-search" type="button" class="secondary" aria-pressed="true">보고서 검색</button>
+            </div>
+            <div class="composer-actions">
+              <button id="deep-analysis-toggle" type="button" class="secondary icon-button" data-icon="brain"
+                      aria-label="심층 분석" aria-pressed="false" title="심층 분석 켜기 · AI 질문에 적용" hidden></button>
+              <span id="scope-summary-label" hidden><span></span><strong></strong></span>
+              <div id="active-scope-preview" hidden>
+                <button id="active-scope-more" type="button" class="secondary" data-icon="ak-scope"
+                        popovertarget="active-scope-panel" aria-controls="active-scope-panel" aria-expanded="false">
+                  <span id="active-scope-label"></span>
+                  <span id="active-scope-count" aria-hidden="true"></span>
+                </button>
+                <button id="active-scope-remove" type="button" class="link" data-icon="x" hidden></button>
+                <div id="active-scope-panel" popover="auto" role="group" aria-labelledby="active-scope-title">
+                  <div class="scope-heading">
+                    <strong id="active-scope-title">질문 대상 문서</strong>
+                    <button id="active-scope-clear" type="button" class="link">전체 해제</button>
+                  </div>
+                  <ul id="active-scope-list" aria-labelledby="active-scope-title"></ul>
+                  <button id="scope-extract" type="button" class="secondary" data-icon="ak-summary" hidden>선택한 문서 요약</button>
+                  <button id="scope-compare" type="button" class="secondary" data-icon="ak-compare" hidden>선택한 문서 비교</button>
+                </div>
+              </div>
+              <div class="mode-menu">
+                <button id="natural-mode" type="button" class="link" aria-pressed="true" aria-controls="search-form" hidden>질문으로 돌아가기</button>
+                <button id="mode-toggle" type="button" class="secondary" data-icon="ak-search-controls"
+                        aria-expanded="false" aria-controls="source-facets" popovertarget="source-facets" aria-describedby="question-filter-summary" title="검색 범위">
+                  <span id="mode-toggle-label">검색 범위</span><span id="question-filter-count" hidden></span>
+                </button>
+                <span id="question-filter-summary" hidden></span>
+              </div>
+              <div class="composer-submit">
+                <button id="search-button" type="submit" form="search-form" data-icon="arrow-up" title="질문하기 (Enter)" aria-describedby="external-reader-note"
+                        aria-keyshortcuts="Enter" disabled><span id="search-button-label">질문하기</span></button>
+                <button id="stop-answer" type="button" data-icon="ak-stop" aria-label="답변 생성 중지" title="답변 생성 중지" hidden></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <form id="research-form" hidden>
+          <div class="research-catalog">
+            <p id="research-filters-status" class="status" role="status"></p>
+            <button id="research-refresh" type="button" class="secondary">조건 목록 새로고침</button>
+          </div>
+          <fieldset id="research-fields" disabled aria-label="연구 요청 조건">
+            <div id="research-operations"></div>
+            <details>
+              <summary>원문 검색어 추가</summary>
+              <label for="research-keywords">원문에 쓰인 검색어
+                <input id="research-keywords" maxlength="400" placeholder="예: 매출, 연결 재무제표">
+              </label>
+            </details>
+          </fieldset>
+          <fieldset id="research-original-fields" disabled hidden aria-label="PDF 원문 표시값 탐색"></fieldset>
+          <div class="research-actions" id="research-actions">
+            <button id="research-add" class="secondary" type="button">작업 추가</button>
+            <button id="research-reset" class="secondary" type="button">초기화</button>
+          </div>
+          <p id="research-input-status" class="status" role="status"></p>
+          <button id="research-submit" type="submit" disabled>선택한 조건으로 검색</button>
+        </form>
+        <button id="visual-index-button" type="button" class="secondary" hidden>PDF 시각 근거</button>
+        <button id="visual-preliminary-button" type="button" class="secondary" hidden>시각 자료 예비 검사</button>
+        <button id="visual-detailed-button" type="button" class="secondary" hidden>검색 결과 상세 분석</button>
+        <button id="visual-deep-button" type="button" class="secondary" hidden>저장된 심층 분석 보기</button>
+        <div id="catalog-recovery" class="status" hidden>
+          <span role="status">문서 목록을 불러오지 못했습니다.</span>
+          <button id="catalog-retry" class="secondary" type="button">목록 다시 불러오기</button>
+        </div>
+        <p id="search-status" class="status" role="status" aria-live="polite"></p>
+        <p id="source-state-status" class="status" role="status" aria-live="polite" hidden></p>
+      </div>
+    </section>
+
+    <div class="resizer" role="separator" aria-orientation="vertical" tabindex="0" data-resize="viewer"
+         aria-label="문서 미리보기 칸 폭 조절 (좌우 화살표)" title="끌어서 폭 조절 · 두 번 눌러 되돌리기"></div>
+    <aside id="viewer-panel" class="panel viewer" aria-label="원문 확인">
+      <div class="panel-head" id="viewer-heading">
+        <h2 id="viewer-title"></h2>
+        <div id="viewer-full-title" popover="auto"></div>
+        <button id="viewer-close" type="button" class="secondary icon-button" data-icon="x"
+                aria-label="원문 닫기" title="원문 닫기" hidden></button>
+      </div>
+      <div class="panel-body">
+        <div id="viewer-task" class="viewer-task" hidden>
+          <p><span class="task-spinner" aria-hidden="true"></span>시각 자료 분석 중</p>
+          <span id="viewer-task-position"></span>
+        </div>
+        <p id="viewer-task-announcement" class="visually-hidden" role="status"></p>
+        <p id="viewer-status" class="status" role="status" aria-live="polite"></p>
+        <div id="viewer-ocr-status" class="viewer-task" hidden>
+          <p><span id="viewer-ocr-progress" role="status"></span>
+            <button type="button" class="link" id="viewer-ocr-stop">중단</button>
+          </p>
+        </div>
+        <section id="ai-doc-analysis" class="ai-doc-analysis" aria-labelledby="ai-doc-analysis-title" hidden></section>
+        <div id="visual-layout-actions" class="row" hidden>
+          <button id="visual-layout-page" type="button" class="secondary">이 쪽 상세 분석</button>
+          <button id="visual-layout-document" type="button" class="secondary">문서 전체 검사</button>
+        </div>
+        <div class="viewer-actions">
+          <div id="visual-manual-actions" hidden>
+            <button id="visual-page-read" type="button" class="secondary" data-icon="sparkles" hidden
+              aria-haspopup="dialog" aria-controls="visual-read-scope" aria-describedby="visual-manual-status">AI로 이 페이지 분석</button>
+            <span id="visual-manual-status" class="note" role="status"></span>
+            <button id="visual-manual-clear" type="button" class="secondary" hidden>선택 취소</button>
+          </div>
+          <button id="viewer-ask" type="button" class="secondary" data-icon="ak-follow-up"
+                  aria-label="이 문서로 질문" title="이 문서만 질문 대상으로 선택" aria-controls="question" hidden>질문</button>
+        </div>
+        <ol id="visual-layout-task-list" aria-label="시각 분석 작업" hidden></ol>
+        <p id="visual-layout-status" class="status" role="status" aria-live="polite" hidden></p>
+        <ol id="visual-layout-pages" hidden></ol>
+        <div class="viewer-empty" id="viewer-empty">문서나 출처를 선택하세요.
+          <button id="original-mode" type="button" class="link" aria-pressed="false" aria-controls="research-form"
+                  disabled hidden>이 페이지의 표 보기</button>
+          <button id="viewer-ocr" type="button" class="link" aria-haspopup="dialog" aria-controls="full-ocr-dialog"
+                  hidden disabled>전체 문자 인식 (OCR)</button>
+          <div id="viewer-history" class="viewer-history" role="group" aria-label="원문 방문 기록">
+            <button id="viewer-back" type="button" class="link" aria-controls="viewer-body" disabled>이전 원문</button>
+            <button id="viewer-forward" type="button" class="link" aria-controls="viewer-body" disabled>다음 원문</button>
+          </div>
+        </div>
+        <div id="viewer-body"></div>
+      </div>
+    </aside>
+  </main>
+  <div class="mobile-bar">
+    <nav id="mobile-nav" aria-label="작업 화면">
+      <button type="button" data-pane="sources" aria-controls="sources-panel" data-icon="library">문서</button>
+      <button type="button" data-pane="chat" aria-controls="chat-panel" data-icon="chat" aria-current="page">대화</button>
+      <button type="button" data-pane="viewer" aria-controls="viewer-panel" data-icon="file-search">원문</button>
+    </nav>
+    <div id="account-dock" class="account-dock"></div>
+  </div>
+  <dialog id="embedding-setup" aria-labelledby="embedding-setup-title" aria-describedby="embedding-setup-info">
+    <h2 id="embedding-setup-title">문서 임베딩을 켤까요?</h2>
+    <p id="embedding-setup-info">질문과 표현이 달라도 의미가 비슷한 내용을 찾을 수 있습니다. 이 기기에서 문서를 처리할 때 시간과 메모리가 더 필요합니다.</p>
+    <p class="note">나중에 설정 → 일반 및 화면에서 바꿀 수 있습니다.</p>
+    <p id="embedding-setup-status" class="status" role="status"></p>
+    <div class="embedding-actions">
+      <button type="button" class="secondary" id="embedding-skip">키워드로 시작</button>
+      <button type="button" id="embedding-enable">임베딩 켜기</button>
+    </div>
+  </dialog>
+  <dialog id="topic-setup" aria-labelledby="topic-setup-title">
+    <form id="topic-setup-form">
+      <div class="topic-setup-heading">
+        <h2 id="topic-setup-title" tabindex="-1">우리 회사에서 자주 다루는 주제는?</h2>
+        <span id="topic-setup-count" aria-live="polite"></span>
+      </div>
+      <div class="topic-board">
+        <ul id="topic-setup-list" aria-label="추가할 태그"></ul>
+        <div class="topic-empty">
+        <svg class="topic-art" viewBox="0 0 240 160" aria-hidden="true" fill="none">
+          <path d="M16 31Q69 18 120 39Q171 18 224 31V139Q169 127 120 148Q71 127 16 139Z" fill="#294767"/>
+          <path d="M22 23Q73 10 120 31Q167 10 218 23V131Q167 118 120 139Q73 118 22 131Z" fill="#fff" stroke="#becbd9" stroke-width="2"/>
+          <path d="M120 32V138M39 53q30-5 60 5M39 69q30-5 60 5M39 85q30-5 43 1M140 88q30-10 60-5M140 104q30-10 45-7" stroke="#c8d4df" stroke-width="4" stroke-linecap="round"/>
+          <path d="M145 22l23-4v54l-12-9-11 12Z" fill="#299586"/>
+          <path d="M176 18h19v40l-10-8-9 8Z" fill="#dd8b39"/>
+        </svg>
+        <p id="topic-setup-reason">등록한 태그는 문서를 올릴 때 바로 선택할 수 있어요.</p>
+        <div id="topic-examples" role="group" aria-label="태그 예시">
+          <button type="button" class="secondary">리튬이온 배터리</button>
+          <button type="button" class="secondary">자율주행</button>
+          <button type="button" class="secondary">경쟁사 분석</button>
+          <button type="button" class="secondary">전기차 보조금</button>
+          <button type="button" class="secondary">제조 원가</button>
+        </div>
+        </div>
+      </div>
+      <div class="topic-entry">
+        <input id="topic-setup-input" type="text" autocomplete="off" aria-label="태그 이름"
+               placeholder="태그를 입력하세요">
+        <button type="submit" class="secondary" data-icon="plus">추가</button>
+      </div>
+      <p id="topic-setup-status" role="status"></p>
+      <div class="topic-setup-actions">
+        <button type="button" class="link" id="topic-setup-skip">건너뛰기</button>
+        <button type="button" id="topic-setup-save" disabled>저장</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-review" aria-labelledby="delete-review-title">
+    <form method="dialog">
+      <h2 id="delete-review-title"></h2>
+      <ol id="delete-review-list" tabindex="0" aria-label="삭제할 문서"></ol>
+      <p>관련 답변과 출처도 사라질 수 있습니다. 삭제한 문서는 복구할 수 없습니다.</p>
+      <div class="row">
+        <button type="submit" class="secondary" value="cancel" autofocus>취소</button>
+        <button type="submit" value="delete">삭제</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="topic-discard" aria-labelledby="topic-discard-title">
+    <form method="dialog">
+      <h2 id="topic-discard-title">입력한 태그를 저장하지 않고 닫을까요?</h2>
+      <div class="row">
+        <button type="submit" class="secondary" value="discard">저장 안 함</button>
+        <button type="submit" value="stay" autofocus>계속 작성</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="quote-target" aria-labelledby="quote-title">
+    <form method="dialog">
+      <h2 id="quote-title">어느 범위에서 이어서 질문할까요?</h2>
+      <p><strong>인용한 답변</strong><span id="quote-origin"></span></p>
+      <p><strong>현재 질문</strong><span id="quote-current"></span></p>
+      <div class="chat-permissions">
+        <button type="submit" value="cancel" class="secondary" autofocus>취소</button>
+        <button type="submit" value="current" class="secondary">현재 범위 유지</button>
+        <button type="submit" value="origin">인용한 답변 기준</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="question-route" aria-labelledby="question-route-title" aria-describedby="question-route-help">
+    <form method="dialog">
+      <h2 id="question-route-title">어디에서 찾을까요?</h2>
+      <p id="question-route-help">그림과 표는 AI에 보내지 않고 이 기기에서 먼저 볼 수 있어요.</p>
+      <div class="chat-permissions">
+        <button type="submit" value="cancel" class="secondary" autofocus>취소</button>
+        <button type="submit" value="text" class="secondary">본문에서 답 찾기</button>
+        <button type="submit" value="capture">그림·표 보기</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="chat-consent" aria-labelledby="chat-consent-title">
+    <form method="dialog">
+      <h2 id="chat-consent-title"></h2>
+      <p id="chat-transfer"></p>
+      <ul id="chat-docs"></ul>
+      <p class="note">로컬로 처리하면 문서를 전송하지 않습니다.</p>
+      <label><input type="checkbox" id="chat-remember"> 이 대화에서 같은 문서로 질문할 때 다시 묻지 않기</label>
+      <div class="chat-permissions">
+        <button type="submit" value="cancel" class="secondary" autofocus>취소</button>
+        <button type="submit" value="local" class="secondary">로컬로 처리</button>
+        <button type="submit" value="accept" id="chat-approve">동의하고 질문</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="visual-read-scope" aria-labelledby="visual-scope-title">
+    <form method="dialog">
+      <div class="visual-scope-head">
+        <h2 id="visual-scope-title">AI로 이 페이지 분석</h2>
+        <button type="submit" value="cancel" class="secondary icon-button" data-icon="x" aria-label="분석 취소"></button>
+      </div>
+      <p id="visual-scope-page" class="note"></p>
+      <label for="visual-scope-question">질문 <span class="note">(선택)</span></label>
+      <textarea id="visual-scope-question" rows="2" maxlength="4000" placeholder="비워 두면 주요 내용과 수치를 요약합니다."></textarea>
+      <div class="visual-scope-choices" role="group" aria-label="분석 범위">
+        <button type="submit" id="visual-page-all" value="page">페이지 전체</button>
+        <button type="submit" id="visual-manual-select" value="region" class="secondary">영역 직접 선택</button>
+      </div>
+      <p id="visual-scope-note" class="note"></p>
+    </form>
+  </dialog>
+  <dialog id="visual-read-consent" aria-labelledby="visual-read-title">
+    <form method="dialog">
+      <h2 id="visual-read-title" tabindex="-1" autofocus aria-describedby="visual-read-disclosure">전송할 페이지 확인</h2>
+      <p id="visual-read-disclosure"></p>
+      <div id="visual-read-question-box" class="visual-read-meta"></div>
+      <p id="visual-read-metrics" class="note"></p>
+      <div id="visual-read-previews" class="visual-read-previews"></div>
+      <details id="visual-read-excerpts-box" open>
+        <summary>분석에 포함되는 본문</summary>
+        <ul id="visual-read-excerpts"></ul>
+      </details>
+      <p id="visual-read-warning" class="note">이전 대화는 포함하지 않습니다. 전송 후에는 이미 보낸 데이터를 회수할 수 없습니다.</p>
+      <div class="chat-permissions visual-read-actions">
+        <button type="submit" value="cancel" class="secondary">취소</button>
+        <button type="submit" value="reselect" class="secondary">범위 다시 선택</button>
+        <button type="submit" value="send" id="visual-read-approve">이번 질문에만 보내기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-panel" aria-labelledby="settings-title" closedby="any">
+    <div class="settings-layout">
+      <div class="settings-sidebar">
+        <h2 id="settings-title">설정</h2>
+        <div class="settings-tabs" role="tablist" aria-label="설정 항목" aria-orientation="vertical">
+          <button type="button" role="tab" id="settings-tab-general" aria-selected="true" aria-controls="settings-view-general" data-icon="settings">일반 및 화면</button>
+          <button type="button" role="tab" id="settings-tab-ai" aria-selected="false" aria-controls="settings-view-ai" data-icon="sparkles" tabindex="-1">AI 연결</button>
+          <button type="button" role="tab" id="settings-tab-grade" aria-selected="false" aria-controls="settings-view-grade" data-icon="ak-access" tabindex="-1">문서 접근 등급</button>
+          <button type="button" role="tab" id="settings-tab-topics" aria-selected="false" aria-controls="settings-view-topics" data-icon="ak-topic" tabindex="-1" hidden>태그 관리</button>
+          <button type="button" role="tab" id="settings-tab-data" aria-selected="false" aria-controls="settings-view-data" data-icon="ak-storage" tabindex="-1">데이터 관리·백업</button>
+          <button type="button" role="tab" id="settings-tab-privacy" aria-selected="false" aria-controls="settings-view-privacy" data-icon="shield" tabindex="-1">보안 및 개인정보</button>
+          <button type="button" role="tab" id="settings-tab-opensource" aria-selected="false" aria-controls="settings-view-opensource" data-icon="library" tabindex="-1">오픈소스</button>
+        </div>
+      </div>
+      <button id="settings-close" type="button" class="secondary icon-button" data-icon="x" aria-label="설정 닫기"></button>
+      <div class="settings-content">
+        <section id="settings-view-general" role="tabpanel" aria-labelledby="settings-tab-general" tabindex="0">
+          <h3>일반 및 화면</h3>
+          <div class="settings-row">
+            <label for="settings-presentation"><strong>답변 표시 방식</strong>
+              <span id="presentation-note">답변과 인용문을 함께 표시합니다.</span>
+            </label>
+            <select id="settings-presentation" autocomplete="off" aria-describedby="presentation-note">
+              <option value="default">기본</option>
+              <option value="executive">핵심 요약</option>
+              <option value="detailed">상세 분석</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="settings-amount-unit"><strong>금액 표기</strong>
+              <span id="amount-unit-note">예시  3조 518억 원</span>
+            </label>
+            <select id="settings-amount-unit" autocomplete="off" aria-describedby="amount-unit-note">
+              <option value="korean">조/억</option>
+              <option value="billion">십억</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="limit"><strong>표시할 근거 개수</strong></label>
+            <select id="limit" name="limit" form="search-form" autocomplete="off">
+              <option value="5">5개</option>
+              <option value="10">10개</option>
+              <option value="20">20개</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="settings-show-library"><strong>문서 목록 표시</strong></label>
+            <input id="settings-show-library" class="settings-switch" type="checkbox" role="switch" checked>
+          </div>
+          <div class="settings-row">
+            <label for="settings-context-turns"><strong>이전 대화 참조 횟수</strong>
+              <span id="context-turns-note">질문과 답변 한 쌍이 1회입니다. 0회로 설정하면 매번 새로 질문합니다.</span>
+            </label>
+            <select id="settings-context-turns" autocomplete="off"></select>
+          </div>
+          <div class="settings-row">
+            <label for="settings-context-unlimited"><strong>무제한 참조</strong>
+              <span>현재 대화의 이전 질문과 답변 요약을 모두 참고합니다. 대화가 길수록 AI 사용량이 늘어납니다.</span>
+            </label>
+            <input id="settings-context-unlimited" class="settings-switch" type="checkbox" role="switch"
+                   autocomplete="off" aria-controls="settings-context-turns">
+          </div>
+          <div class="settings-row" id="document-embeddings-row" hidden>
+            <div>
+              <label for="settings-document-embeddings"><strong>문서 임베딩</strong></label>
+              <span id="document-embeddings-note" role="status"></span>
+              <button type="button" class="secondary" id="embedding-retry" hidden>다시 시도</button>
+            </div>
+            <input id="settings-document-embeddings" class="settings-switch" type="checkbox" role="switch"
+                   autocomplete="off" aria-label="문서 임베딩" aria-describedby="document-embeddings-note">
+          </div>
+          <div class="settings-row" id="embedding-search-row" hidden>
+            <label for="settings-embedding-search"><strong>임베딩 기반 검색</strong>
+              <span id="embedding-search-note" aria-live="polite"></span>
+            </label>
+            <input id="settings-embedding-search" class="settings-switch" type="checkbox" role="switch"
+                   autocomplete="off" disabled aria-label="임베딩 기반 검색" aria-describedby="embedding-search-note">
+          </div>
+          <div class="settings-row" id="ocr-row" hidden>
+            <label for="settings-ocr"><strong>스캔 문서 자동 문자 인식 (OCR)</strong>
+              <span id="ocr-note" aria-live="polite"></span>
+            </label>
+            <input id="settings-ocr" class="settings-switch" type="checkbox" role="switch"
+                   autocomplete="off" checked aria-label="스캔 문서 자동 문자 인식" aria-describedby="ocr-note">
+          </div>
+          <div class="settings-row" id="feedback-settings-row" hidden>
+            <div>
+              <label for="settings-feedback"><strong>답변 평가를 검색에 반영</strong></label>
+              <span id="settings-feedback-note"></span>
+              <button type="button" class="link" id="feedback-erase">내 평가 기록 삭제</button>
+              <span id="feedback-settings-status" role="status" aria-live="polite"></span>
+            </div>
+            <input id="settings-feedback" class="settings-switch" type="checkbox" role="switch"
+                   autocomplete="off" aria-describedby="settings-feedback-note">
+          </div>
+          <details id="settings-shortcuts">
+            <summary class="settings-row"><strong>키보드 단축키</strong></summary>
+            <dl class="shortcut-list">
+              <div data-first-use><dt>이전·다음 대화 <small>탭이 2개 이상일 때</small></dt><dd><kbd>Alt + ← / →</kbd></dd></div>
+              <div><dt>대화 탭 순서 변경</dt><dd><kbd>Alt + Shift + ← / →</kbd></dd></div>
+              <div><dt>대화 이름 변경 <small>탭에 초점이 있을 때</small></dt><dd><kbd>F2</kbd></dd></div>
+              <div data-first-use><dt data-search-shortcut>문서 검색</dt><dd><kbd>Ctrl + K</kbd></dd></div>
+              <div><dt>문서 목록 접기·펼치기</dt><dd><kbd>Ctrl + B</kbd></dd></div>
+              <div><dt>문서 명령어 <small>질문 입력창 맨 앞에서</small></dt><dd><kbd>/</kbd></dd></div>
+              <div><dt>질문 전송</dt><dd><kbd>Enter</kbd></dd></div>
+              <div data-first-use><dt>줄바꿈</dt><dd><kbd>Shift + Enter</kbd></dd></div>
+              <div><dt>메뉴·창 닫기</dt><dd><kbd>Esc</kbd></dd></div>
+            </dl>
+          </details>
+        </section>
+        <section id="settings-view-ai" role="tabpanel" aria-labelledby="settings-tab-ai" tabindex="0" hidden>
+          <div class="ai-settings-heading">
+            <h3>AI 연결</h3>
+            <button id="effort-jump" class="link" type="button" aria-controls="effort-panel">기능별 추론 수준</button>
+          </div>
+          <div id="guest-connection" class="settings-connection" hidden>
+            <div id="guest-current" class="current">
+              <span id="guest-current-model"></span>
+              <button id="guest-disconnect" type="button" class="secondary" hidden>연결 끊기</button>
+            </div>
+            <fieldset id="guest-chat-choices" class="ways">
+              <legend class="visually-hidden">채팅 모델</legend>
+              <label class="way">
+                <input type="radio" name="guest-provider" value="key">
+                <span class="way-name">외부 AI <small>API 키</small></span>
+                <span class="guest-model-note">OpenAI, Microsoft Azure, Anthropic, Google의 API 키를 사용합니다.</span>
+              </label>
+              <label class="way">
+                <input type="radio" name="guest-provider" value="ollama">
+                <span class="way-name">로컬 AI <small>Ollama</small></span>
+                <span class="guest-model-note">설치된 모델로 이 PC에서 처리합니다. 문서를 외부로 보내지 않습니다.</span>
+              </label>
+              <label class="way">
+                <input type="radio" name="guest-provider" value="demo" checked>
+                <span class="way-name">데모 키 <small>GPT Luna</small></span>
+                <span class="guest-model-note">이 작업공간에 등록한 OpenAI API 키로 GPT Luna를 사용합니다.</span>
+              </label>
+            </fieldset>
+            <form id="guest-key-form" class="way-detail" autocomplete="off" hidden>
+              <div class="field">
+                <label for="guest-key-provider">회사 및 모델</label>
+                <select id="guest-key-provider"></select>
+              </div>
+              <div id="guest-key-entry">
+                <div class="field">
+                  <label id="guest-key-label" for="guest-key-value">API 키</label>
+                  <input id="guest-key-value" type="password" autocomplete="off" spellcheck="false"
+                         autocapitalize="off" maxlength="400" aria-describedby="guest-key-note">
+                </div>
+                <p class="note" id="guest-key-note"></p>
+              </div>
+              <div id="guest-demo-actions" hidden>
+                <span id="guest-demo-info"></span>
+                <div class="row">
+                  <button type="button" id="guest-replace-demo" class="link">키 변경</button>
+                  <button type="button" id="guest-forget-demo" class="link">데모 키 삭제</button>
+                </div>
+              </div>
+              <div class="notice">
+                <span>새 키를 확인할 때는 문서를 보내지 않습니다. 연결 확인과 AI 사용에 비용이 들 수 있습니다. 문서는 승인한 내용만 선택한 회사로 전송됩니다.</span>
+                <label class="agree"><input id="guest-key-agree" type="checkbox" autocomplete="off">외부 전송과 비용을 확인했습니다.</label>
+              </div>
+              <button id="guest-key-connect" type="submit">키 확인하고 연결</button>
+            </form>
+            <form id="guest-local-form" class="way-detail" hidden>
+              <p id="guest-local-state" role="status" class="note"></p>
+              <div class="field" hidden>
+                <label for="guest-local-model">사용할 모델</label>
+                <select id="guest-local-model"></select>
+              </div>
+              <div class="row">
+                <button id="guest-local-connect" type="submit" hidden>이 모델 연결</button>
+                <button id="guest-local-refresh" type="button" class="secondary">다시 확인</button>
+              </div>
+            </form>
+            <p id="guest-connection-status" class="status" role="status"></p>
+            <p class="notice">모델을 바꿔도 문서는 유지됩니다. 이전 대화는 새 모델로 보내지 않으며, 외부 전송은 다시 동의를 받습니다.</p>
+          </div>
+          <div id="standard-connection" class="settings-connection">
+            <div class="connection-options">
+              <div id="current" class="current" data-state="loading" role="status">
+                <span id="current-text">연결 상태를 확인하는 중입니다…</span>
+                <span class="current-actions">
+                  <button id="current-open" class="button primary" type="button" hidden>AI에게 물어보기</button>
+                  <button id="disconnect" type="button" class="secondary" hidden>연결 끊기</button>
+                </span>
+              </div>
+              <p id="locked-note" class="notice" hidden>이 서버는 화면에서 AI 연결을 바꿀 수 없게 설정되어 있습니다. 바꾸려면 서버를 실행한 담당자에게 문의하세요.</p>
+              <fieldset class="ways" data-setup hidden>
+                <legend>연결 방식</legend>
+                <label class="way">
+                  <input type="radio" name="way" value="key">
+                  <span class="way-name" data-icon="sparkles">외부 AI <small>API 키</small></span>
+                  <span class="way-points">
+                    <span><b>보고서 전송</b> 허용한 문서의 본문을 보냅니다. 이미지 분석은 별도로 요청할 수 있습니다.</span>
+                    <span><b>비용</b> 쓴 만큼 그 회사에 냅니다</span>
+                    <span><b>준비</b> 그 회사에서 받은 API 키</span>
+                    <span><b>알아 둘 점</b> 인터넷 연결이 필요합니다</span>
+                  </span>
+                </label>
+                <label class="way" id="way-ollama">
+                  <input type="radio" name="way" value="ollama" checked>
+                  <span class="way-name" data-icon="ak-local">로컬 AI <small>Ollama</small></span>
+                  <span class="way-points">
+                    <span><b>보고서 전송</b> 없음 (이 PC 밖으로 나가지 않습니다)</span>
+                    <span><b>비용</b> 없음</span>
+                    <span><b>준비</b> Ollama 프로그램과 모델 설치</span>
+                    <span><b>지원 기능</b> 모델에 따라 채팅과 이미지 분석이 달라집니다.</span>
+                  </span>
+                </label>
+              </fieldset>
+            </div>
+            <div class="connection-form">
+              <div data-setup hidden>
+                <!-- 이 PC의 AI (Ollama) -->
+                <form id="ollama-form" class="way-detail" autocomplete="off">
+                  <p class="notice" id="ollama-warning">이 PC에 설치된 로컬 모델만 표시합니다. 모델 크기와 PC 사양에 따라 처리 속도와 필요한 메모리가 달라집니다.</p>
+                  <p id="ollama-state" class="way-state" data-state="loading">이 PC에서 Ollama를 찾는 중입니다…</p>
+                  <div id="ollama-ready" hidden>
+                    <label for="ollama-model">사용할 모델</label>
+                    <div class="row">
+                      <select id="ollama-model" aria-describedby="ollama-capabilities"></select>
+                      <button id="ollama-connect" type="submit">이 모델 연결</button>
+                    </div>
+                    <p class="note" id="ollama-capabilities" role="status"></p>
+                    <p class="note">새 모델을 설치했다면 ‘다시 확인’을 누르세요.</p>
+                  </div>
+                  <details id="ollama-guide" class="guide">
+                    <summary>Ollama 설치 방법</summary>
+                    <ol>
+                      <li><span>Ollama 프로그램을 설치합니다. 공식 사이트 <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" data-icon="external-link">ollama.com/download</a> 에서 내려받습니다.</span></li>
+                      <li><span>명령 프롬프트나 PowerShell에서 모델을 내려받습니다. 보고서 채팅에는 도구 호출, 이미지 분석에는 시각 판독 기능이 필요합니다.</span>
+                        <span class="command"><code id="pull-command">ollama pull qwen3.5:4b</code>
+                          <button id="pull-copy" type="button" class="secondary" data-icon="copy">복사</button></span></li>
+                      <li><span>이 설정으로 돌아와 ‘다시 확인’을 누릅니다.</span></li>
+                    </ol>
+                    <p class="note">모델 파일은 수 GB입니다. 내려받기는 Ollama가 하며, 이 화면은 인터넷에 접속하지 않습니다.</p>
+                  </details>
+                  <div class="row">
+                    <button id="ollama-refresh" type="button" class="secondary" data-icon="rotate-ccw">다시 확인</button>
+                  </div>
+                  <p id="ollama-status" class="status" role="status"></p>
+                </form>
+                <!-- 외부 AI 회사 (API 키) -->
+                <form id="key-form" class="way-detail" autocomplete="off" hidden>
+                  <div class="field">
+                    <label for="key-provider">회사</label>
+                    <select id="key-provider"></select>
+                  </div>
+                  <div class="field">
+                    <label for="key-value">API 키</label>
+                    <input id="key-value" type="password" autocomplete="off" spellcheck="false" autocapitalize="off"
+                           maxlength="400" aria-describedby="key-kept">
+                    <p id="key-kept" class="note">키는 이 PC에서 실행 중인 서버의 메모리에만 두고, 서버를 끄면 사라집니다. 브라우저·파일·기록에는 남기지 않으며 다시 보여 주지도 않습니다.</p>
+                  </div>
+                  <button type="button" id="forget-demo" class="link" hidden>데모 키 삭제</button>
+                  <div class="notice" id="key-warning">
+                    <strong>연결하면 보고서 내용이 PC 밖으로 나갑니다.</strong>
+                    <span id="key-scope">일반 채팅에서 질문과 전송이 허용된 문서의 본문을 선택한 회사에 보냅니다.</span>
+                    <label class="agree"><input id="key-agree" type="checkbox"> 보고서 내용이 이 회사로 전송되는 것을 확인했습니다.</label>
+                  </div>
+                  <div class="row">
+                    <button id="key-connect" type="submit">키 확인하고 연결</button>
+                  </div>
+                  <p id="key-status" class="status" role="status"></p>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div id="reasoning-settings">
+            <details id="effort-panel">
+              <summary class="settings-row">
+                <strong>기능별 추론 수준</strong>
+                <span id="effort-state">연결 확인 중</span>
+              </summary>
+              <p id="effort-unavailable" class="note" role="status">AI 연결 상태를 확인하고 있습니다.</p>
+              <p id="effort-fixed" class="notice" hidden>이 모델은 기본 추론 설정을 사용합니다. 앱에서 추론 수준을 조절할 수 없습니다.</p>
+              <div id="effort-editor" hidden>
+                <div class="effort-heading">
+                  <strong id="effort-model"></strong>
+                  <button type="button" id="effort-reset" class="secondary">기본값</button>
+                </div>
+                <p class="note" id="effort-guide">기본값은 테스트 결과를 바탕으로 정한 기능별 추천값입니다. 추론 수준이 높다고 답변이 항상 더 정확한 것은 아닙니다.</p>
+                <div id="effort-choices"></div>
+                <p class="note">변경한 설정은 이 작업공간의 다음 요청부터 적용됩니다.</p>
+                <p id="effort-status" role="status" class="status"></p>
+              </div>
+            </details>
+          </div>
+        </section>
+        <section id="settings-view-grade" role="tabpanel" aria-labelledby="settings-tab-grade" tabindex="0" hidden>
+          <h3>문서 접근 등급</h3>
+          <p id="settings-grade-note" class="settings-intro">내 등급 이하의 문서가 목록과 검색에 표시됩니다.</p>
+          <div id="settings-grade-form" hidden>
+            <dl class="grade-summary">
+              <div>
+                <dt>내 열람 범위</dt>
+                <dd id="grade-read-range"></dd>
+              </div>
+              <div id="grade-send-summary" hidden>
+                <dt>외부 AI 전송 가능 범위</dt>
+                <dd id="grade-send-range"></dd>
+              </div>
+            </dl>
+            <div class="grade-heading">
+              <strong>내 열람 등급</strong>
+              <p class="note" id="external-grade-note"></p>
+            </div>
+            <div class="grade-scale">
+              <div id="settings-grade" role="radiogroup" aria-label="내 열람 등급" aria-describedby="settings-grade-note"></div>
+              <button type="button" id="external-grade-line" role="slider" aria-label="외부 API 차단 시작 등급"
+                      aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="5"
+                      aria-valuenow="2" aria-describedby="external-grade-note" hidden disabled>
+                <span id="external-grade-handle" aria-hidden="true">외부 API 차단</span>
+              </button>
+            </div>
+          </div>
+          <p id="settings-grade-status" class="status settings-feedback" role="status"></p>
+        </section>
+        <section id="settings-view-topics" role="tabpanel" aria-labelledby="settings-tab-topics" tabindex="0" hidden>
+          <h3>태그 관리</h3>
+          <div id="tag-review-settings" class="settings-row" hidden>
+            <div>
+              <label for="auto-tag-review"><strong>자동 태그 AI 검토</strong></label>
+              <p id="tag-review-note" class="note"></p>
+              <span id="tag-review-status" role="status"></span>
+            </div>
+            <input id="auto-tag-review" type="checkbox" role="switch" class="settings-switch"
+                   autocomplete="off" aria-describedby="tag-review-note tag-review-status">
+          </div>
+          <div class="settings-topic-actions">
+            <input type="search" id="settings-topic-query" placeholder="태그 검색" aria-label="등록한 태그 검색" aria-controls="settings-topic-list" autocomplete="off">
+            <button type="button" id="topic-setup-open" data-icon="plus" aria-controls="topic-setup" aria-haspopup="dialog" hidden>태그 추가</button>
+          </div>
+          <p id="settings-topic-total" role="status"></p>
+          <ul id="settings-topic-list" aria-label="등록한 태그"></ul>
+            <details id="topic-tools" class="topic-tools scope-panel" hidden>
+              <summary data-icon="ak-topic">태그·별칭 관리</summary>
+              <button id="topic-editor-open" type="button" class="link" aria-controls="topic-editor"
+                      aria-expanded="false" hidden>태그 편집</button>
+              <details id="topic-alias-tools" class="scope-panel" hidden>
+                <summary>대표 태그와 별칭 관리</summary>
+                <p class="note">별칭은 이 작업공간의 다른 문서에도 적용됩니다. 같은 뜻일 때만 등록하세요.</p>
+                <label>대표 태그 <select id="topic-alias-target"></select></label>
+                <div id="topic-alias-list"></div>
+                <label>새 별칭 <input id="topic-alias-name" maxlength="64" autocomplete="off" placeholder="다른 표기 또는 약어"></label>
+                <button id="topic-alias-add" type="button" class="secondary">별칭 등록</button>
+                <p id="topic-alias-status" class="status" role="status"></p>
+              </details>
+              <section id="topic-editor" class="topic-editor" aria-labelledby="topic-editor-title" hidden>
+                <h3 id="topic-editor-title">주제 편집</h3>
+                <p class="note">고친 주제는 이 서버의 모든 사용자에게 보입니다. 설명은 AI가 주제를 붙일 때만 쓰고 화면과 챗봇에는 나오지 않습니다.</p>
+                <p id="topic-editor-status" class="status" role="status"></p>
+                <ul id="topic-rows" class="topic-rows" aria-label="주제 목록"></ul>
+                <div class="row topic-new">
+                  <label>새 주제 이름 <input id="topic-new-name" type="text" maxlength="15" autocomplete="off"></label>
+                  <label>설명(선택) <input id="topic-new-description" type="text" maxlength="120" autocomplete="off"></label>
+                  <button id="topic-add" type="button">추가</button>
+                </div>
+                <div id="topic-hidden" class="topic-hidden" hidden>
+                  <h4>숨긴 주제</h4>
+                  <ul id="topic-hidden-rows" class="topic-rows" aria-label="숨긴 주제"></ul>
+                </div>
+                <button id="topic-editor-close" type="button" class="secondary">닫기</button>
+              </section>
+              <p id="topic-status" class="status" role="status" hidden></p>
+            </details>
+        </section>
+        <section id="settings-view-data" role="tabpanel" aria-labelledby="settings-tab-data" tabindex="0" hidden>
+          <h3>데이터 관리·백업</h3>
+          <div class="settings-row" id="settings-backup-info" hidden>
+            <div>
+              <strong>양자내성 암호화 백업</strong>
+              <span>문서 원본과 태그, 열람 등급을 함께 백업하고 양자내성 암호화 기술로 백업 키를 보호합니다. 대화와 API 키는 포함되지 않습니다.</span>
+            </div>
+            <span id="settings-backup-state">현재 서버 미지원</span>
+          </div>
+          <template id="settings-local-data">
+            <fieldset id="settings-data-fields" class="settings-data-fields" aria-label="데이터 내보내기와 불러오기">
+              <div class="archive-password">
+                <label for="library-password">데이터 파일 비밀번호</label>
+                <input id="library-password" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="8자 이상">
+              </div>
+              <div class="archive-actions">
+                <section class="archive-action" aria-labelledby="archive-save-title">
+                  <h4 id="archive-save-title">내보내기</h4>
+                  <p class="note">원본 파일, 표시 등급, 지정한 주제를 암호화합니다.</p>
+                  <div class="archive-options-fields" role="group" aria-label="추가로 내보낼 항목">
+                    <label><input type="checkbox" id="library-include-analysis"> 판본 비교 기준</label>
+                    <label><input type="checkbox" id="library-include-cache"> 스캔 글과 검색 색인</label>
+                  </div>
+                  <button id="library-save" class="settings-action" data-icon="download" type="button">데이터 내보내기</button>
+                </section>
+                <section class="archive-action" aria-labelledby="archive-open-title">
+                  <h4 id="archive-open-title">불러오기</h4>
+                  <p class="note" id="archive-import-note">내보낼 때 사용한 비밀번호가 필요합니다. 같은 원본은 건너뜁니다.</p>
+                  <label for="library-file" class="visually-hidden">Akasha 데이터 파일</label>
+                  <input id="library-file" type="file" accept=".akash" aria-describedby="archive-import-note">
+                  <button id="library-open" class="secondary settings-action" data-icon="upload" type="button">데이터 불러오기</button>
+                </section>
+              </div>
+              <p class="note archive-limit">한 번에 최대 200건, 총 128 MiB. AI 키와 대화는 저장되지 않습니다.</p>
+            </fieldset>
+            <div class="settings-feedback">
+              <p id="settings-data-access" class="note" hidden>데이터 내보내기와 불러오기는 5등급에서 사용할 수 있습니다.</p>
+              <p id="library-status" class="status" role="status"></p>
+            </div>
+          </template>
+          <p class="note" id="settings-server-data">데이터 내보내기와 불러오기는 단일 HTML 버전에서 사용할 수 있습니다.</p>
+          <section id="guest-backup" hidden>
+            <p class="note">백업 파일(.akash), 개인키 파일(.akey), 개인키 암호를 각각 따로 보관하세요. 같은 발행 검증 키가 있는 서버에서만 복원할 수 있습니다. 백업과 복원 중에는 서버가 원본 평문과 개인키 암호를 처리합니다.</p>
+            <progress id="guest-backup-progress" aria-label="백업 작업 진행률" hidden></progress>
+            <form id="guest-backup-export">
+              <label>새 개인키 암호 (16자 이상) <input id="guest-backup-new-password" type="password" autocomplete="new-password" minlength="16" maxlength="768" required></label>
+              <label>새 개인키 암호 확인 <input id="guest-backup-confirm-password" type="password" autocomplete="new-password" minlength="16" maxlength="768" required></label>
+              <button type="submit">양자내성 백업 내보내기</button>
+            </form>
+            <div id="guest-backup-downloads" hidden>
+              <button id="guest-archive-download" type="button">암호화 백업 저장</button>
+              <button id="guest-key-download" type="button">보호된 개인키 저장</button>
+            </div>
+            <form id="guest-backup-restore">
+              <label>암호화 백업 파일 <input id="guest-archive-input" type="file" accept=".akash" required></label>
+              <label>보호된 개인키 파일 <input id="guest-key-input" type="file" accept=".akey" required></label>
+              <label>개인키 암호 <input id="guest-backup-password" type="password" autocomplete="off" maxlength="768" required></label>
+              <label><input id="guest-backup-replace" type="checkbox" required> 복원에 성공하면 현재 작업공간을 교체합니다.</label>
+              <button type="submit">양자내성 백업 불러오기</button>
+            </form>
+            <p class="note" id="guest-backup-status" role="status" aria-live="polite"></p>
+          </section>
+          <div id="hosted-recovery" class="settings-row" hidden>
+            <div>
+              <strong>개인 복귀 코드</strong>
+              <span>다른 브라우저에서 내 작업공간을 열 때 사용합니다. 다른 사람과 공유하지 마세요.</span>
+              <p id="recovery-feedback" class="status" role="status"></p>
+              <input type="text" id="manual-recovery" aria-label="개인 복귀 코드 직접 복사" autocomplete="off" readonly hidden>
+            </div>
+            <button type="button" class="secondary" id="copy-recovery">코드 복사</button>
+          </div>
+          <div id="guest-workspace" class="settings-row" hidden>
+            <div>
+              <strong id="workspace-grade">게스트</strong>
+              <span id="workspace-reset-description">서버를 재시작하거나 작업공간을 초기화하면 이 브라우저에서 등록한 문서와 대화가 모두 삭제됩니다.</span>
+              <p id="workspace-reset-status" class="status" role="status"></p>
+            </div>
+            <button id="workspace-reset" class="secondary" type="button"
+                    aria-describedby="workspace-reset-description">작업공간 초기화</button>
+          </div>
+        </section>
+        <section id="settings-view-privacy" role="tabpanel" aria-labelledby="settings-tab-privacy" tabindex="0" hidden>
+          <h3>보안 및 개인정보</h3>
+          <div class="settings-row"><div><strong>문서 보관</strong><span id="settings-privacy-documents">서버에 등록한 문서는 현재 사용자에게 허용된 범위에 따라 표시됩니다.</span></div></div>
+          <div class="settings-row"><div><strong>외부 AI 전송</strong><span>외부 AI로 질문하거나 핵심 정리를 요청하면 답변에 필요한 질문과 문서 내용이 연결한 서비스에 전송될 수 있습니다.</span></div></div>
+          <div class="settings-row"><div><strong>API 키</strong><span id="settings-privacy-key">외부 AI의 API 키는 서버 메모리에 저장되며 연결을 끊거나 서버를 종료하면 지워집니다.</span></div></div>
+          <div class="settings-row" id="settings-privacy-archive" hidden><div><strong>암호화된 데이터 파일</strong><span>데이터 파일은 내보낼 때 정한 비밀번호로 열 수 있습니다. AI 키와 대화는 포함되지 않습니다.</span></div></div>
+        </section>
+        <section id="settings-view-opensource" role="tabpanel" aria-labelledby="settings-tab-opensource" tabindex="0" hidden>
+          <h3>오픈소스</h3>
+          <p class="settings-intro">Akasha의 주요 오픈소스와 라이선스입니다. 설치 환경에 따라 사용하는 도구가 달라집니다.</p>
+          <details class="license-group" open>
+            <summary class="settings-row"><strong>문서 검색과 저장</strong></summary>
+            <dl>
+              <div><dt>KURE-Sparse-nano<span>한국어·영어 문서 임베딩</span></dt><dd>Apache-2.0</dd></div>
+              <div><dt>OpenVINO<span>CPU에서 검색 모델 실행</span></dt><dd>Apache-2.0</dd></div>
+              <div><dt>Tokenizers<span>문장 토큰화</span></dt><dd>Apache-2.0</dd></div>
+              <div><dt>NumPy · SciPy<span>검색 벡터 연산</span></dt><dd>BSD-3-Clause</dd></div>
+              <div><dt>SQLite<span>문서와 색인 저장</span></dt><dd>퍼블릭 도메인</dd></div>
+            </dl>
+          </details>
+          <details class="license-group">
+            <summary class="settings-row"><strong>문서 읽기와 문자 인식</strong></summary>
+            <dl>
+              <div><dt>pdfplumber · pdfminer.six<span>PDF 본문과 표 추출</span></dt><dd>MIT</dd></div>
+              <div><dt>pypdfium2<span>PDF 페이지 렌더링 연동</span></dt><dd>Apache-2.0 또는 BSD-3-Clause</dd></div>
+              <div><dt>PDFium<span>PDF 페이지 이미지 생성</span></dt><dd>BSD-3-Clause</dd></div>
+              <div><dt>Pillow<span>이미지 처리</span></dt><dd>MIT-CMU</dd></div>
+              <div><dt>Tesseract OCR<span>스캔 문서 문자 인식</span></dt><dd>Apache-2.0</dd></div>
+              <div><dt>python-pptx · python-docx · openpyxl<span>PowerPoint, Word, Excel 문서 읽기</span></dt><dd>MIT</dd></div>
+              <div><dt>lxml<span>문서 내부 XML 분석</span></dt><dd>BSD-3-Clause</dd></div>
+            </dl>
+          </details>
+          <details class="license-group">
+            <summary class="settings-row"><strong>데이터 처리와 화면</strong></summary>
+            <dl>
+              <div><dt>Pydantic<span>데이터 형식 검증</span></dt><dd>MIT</dd></div>
+              <div><dt>Babel<span>언어와 지역별 표기 처리</span></dt><dd>BSD-3-Clause</dd></div>
+              <div><dt>pycountry<span>국가와 언어 코드 확인</span></dt><dd>LGPL-2.1-only</dd></div>
+              <div><dt>Pretendard<span>화면 글꼴</span></dt><dd>OFL-1.1</dd></div>
+              <div><dt>Lucide<span>화면 아이콘</span></dt><dd>ISC · MIT</dd></div>
+            </dl>
+          </details>
+          <details class="license-group">
+            <summary class="settings-row"><strong>선택형 모델과 AI 연결</strong></summary>
+            <dl>
+              <div><dt>PyTorch<span>로컬 모델 연산</span></dt><dd>BSD-3-Clause</dd></div>
+              <div><dt>Transformers · Sentence Transformers<span>검색 모델 실행과 문장 임베딩</span></dt><dd>Apache-2.0</dd></div>
+              <div><dt>Ollama<span>로컬 AI 서버 연결</span></dt><dd>MIT</dd></div>
+            </dl>
+          </details>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="command-list" popover="manual" role="listbox" aria-label="문서 명령어">
+    <button type="button" role="option" tabindex="-1" data-command="찾기" id="find-button" data-icon="ak-find-reports" disabled>문서 찾기</button>
+    <button type="button" role="option" tabindex="-1" data-command="요약" id="scope-digest" data-icon="ak-summary" disabled>문서 요약</button>
+    <button type="button" role="option" tabindex="-1" data-command="위치" id="command-passage" data-icon="ak-find-passage">원문 위치 찾기</button>
+    <button type="button" role="option" tabindex="-1" data-command="표" id="command-table" data-icon="table-2">표의 원문 값 확인</button>
+    <button type="button" role="option" tabindex="-1" data-command="질문" id="command-question" data-icon="search">질문으로 검색</button>
+    <button type="button" role="option" tabindex="-1" data-command="조건" id="command-structured" data-icon="list-filter">조건 선택 검색</button>
+    <button type="button" role="option" tabindex="-1" data-command="근거" id="command-limit" data-icon="ak-search-controls">표시할 근거 개수</button>
+  </div>
+
+  <dialog id="register-panel" aria-labelledby="register-dialog-title">
+    <div class="register-dialog-head">
+      <h2 id="register-dialog-title">문서 추가</h2>
+      <button id="register-close" type="button" class="secondary icon-button" data-icon="x" aria-label="문서 추가 닫기"></button>
+    </div>
+    <div class="register-dialog-body">
+          <form id="register-form">
+            <label id="source-label" for="source">승인된 원본 (PDF · PPTX · DOCX · XLSX · CSV)</label>
+            <select id="source" name="source_id" disabled></select>
+            <button id="register-button" type="submit" disabled>등록</button>
+          </form>
+          <p id="register-note" class="note">서버의 승인 목록에 있는 원본만 등록할 수 있습니다. 새 파일은 운영자가 승인 목록에 추가해야 합니다.</p>
+          <p id="register-status" class="status" role="status" aria-live="polite"></p>
+          <div id="catalog-status" role="status" aria-live="polite"></div>
+          <form id="upload-form">
+            <p id="guest-upload-notice" class="note"></p>
+            <div id="upload-drop-zone">
+              <span class="upload-drop-icon" data-icon="ak-add-document" aria-hidden="true"></span>
+              <div class="upload-drop-copy">
+                <strong class="before-registration">파일 선택</strong>
+                <strong class="after-registration">다른 파일 추가</strong>
+                <span class="drop-hint">여러 파일을 한 번에 끌어놓을 수 있습니다.</span>
+                <span id="local-file-formats" class="note">PDF · PPTX · DOCX · XLSX · CSV</span>
+              </div>
+              <label id="upload-label" class="visually-hidden" for="upload-file">파일 선택</label>
+              <input id="upload-file" type="file" accept=".pdf,.pptx,.docx,.xlsx,.csv" multiple required
+                     aria-describedby="guest-upload-notice local-file-formats local-file-selection upload-selection-note upload-drop-status">
+            </div>
+            <p id="local-file-selection" role="status" aria-atomic="true">
+              <span id="upload-selection-count">선택한 파일 없음</span>
+              <span id="upload-selection-name" hidden></span>
+              <button type="button" id="upload-clear" class="link" hidden>전체 해제</button>
+            </p>
+            <p id="upload-selection-note" class="status" role="status"></p>
+            <p id="upload-drop-status" class="status" role="status"></p>
+            <!-- The uploaded report's grade (5등급 users only upload; app.js fills the choices from the server). -->
+            <div id="upload-grade-row" hidden>
+              <label for="upload-grade" id="upload-grade-label">문서 열람 등급</label>
+              <select id="upload-grade"><option value="1">1등급</option></select>
+              <p class="note" id="upload-grade-note"></p>
+            </div>
+            <div id="upload-grade-list" hidden></div>
+            <fieldset id="upload-topics" class="upload-topics" hidden>
+              <legend>
+                <span class="upload-tag-heading">
+                  <span id="upload-tag-target" aria-live="polite">태그 붙이기</span>
+                  <button type="button" class="link" id="upload-tag-reset" hidden>공통값 사용</button>
+                  <button type="button" class="link" id="upload-tag-common" hidden>공통 태그 편집</button>
+                </span>
+              </legend>
+              <div class="upload-topic-modes">
+                <label class="upload-topic-option"><input class="visually-hidden" type="radio" name="upload-topic-mode" value="ai" autocomplete="off" checked><span id="upload-topic-auto-label">자동 태그</span></label>
+                <label class="upload-topic-option"><input class="visually-hidden" type="radio" name="upload-topic-mode" value="choose" autocomplete="off"><span>기존 태그 선택</span></label>
+                <label class="upload-topic-option"><input class="visually-hidden" type="radio" name="upload-topic-mode" value="write" autocomplete="off"><span>직접 입력</span></label>
+              </div>
+              <div class="upload-topic-content">
+                <p id="upload-topic-note" class="note">태그를 고르지 않고 바로 등록할 수 있습니다. 연결된 AI가 읽을 수 있는 문서만 자료 유형과 주제를 분류합니다.</p>
+                <div id="upload-review" hidden>
+                  <label id="upload-review-label"><input type="checkbox" id="upload-review-once"
+                    autocomplete="off" aria-describedby="upload-review-note">이번 등록에서만 AI로 추천 검토</label>
+                  <p id="upload-review-note" class="note"></p>
+                </div>
+                <div id="upload-topic-choices" class="upload-topic-choices" hidden></div>
+                <label id="upload-topic-names-row" hidden>태그 이름 <small>(쉼표로 나눠 최대 3개, 새 이름 15자, 별칭 64자 이내)</small>
+                  <input id="upload-topic-names" type="text" maxlength="394" autocomplete="off" aria-describedby="upload-topic-error" placeholder="예: 광물 가공, 제련"></label>
+              </div>
+              <p id="upload-topic-error" class="status error" role="status"></p>
+            </fieldset>
+            <button id="upload-cancel" class="secondary" type="button" hidden>취소</button>
+            <button id="upload-retry" class="secondary" type="button" hidden>등록 다시 시도</button>
+          </form>
+          <p id="upload-note" class="note">선택한 파일을 전송하면 서버가 승인 목록의 해시와 대조합니다.</p>
+    </div>
+    <div class="register-dialog-footer">
+      <span id="upload-grade-summary" role="status" aria-atomic="true" hidden></span>
+      <p id="upload-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="register-dialog-actions">
+        <button id="register-dismiss" type="button" class="secondary"><span class="before-registration">닫기</span><span class="after-registration">완료</span></button>
+        <button id="upload-button" type="submit" form="upload-form" aria-describedby="upload-grade-summary" disabled>파일 업로드</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="full-ocr-dialog" aria-labelledby="full-ocr-title" aria-describedby="full-ocr-note">
+    <form method="dialog">
+      <h2 id="full-ocr-title">전체 문자 인식 (OCR)</h2>
+      <p id="full-ocr-name"></p>
+      <p id="full-ocr-estimate" role="status"></p>
+      <p id="full-ocr-note" class="note">이 문서의 모든 페이지에서 글자를 찾아 검색에 사용합니다. 서버에서 직접 처리하며 외부 AI로 전송하지 않습니다.</p>
+      <p id="full-ocr-error" class="status error" role="alert" hidden></p>
+      <div class="edition-actions">
+        <button type="submit" value="cancel" id="full-ocr-close" class="secondary" autofocus>취소</button>
+        <button type="button" id="full-ocr-start" disabled>인식 시작</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="edition-dialog" aria-labelledby="edition-title" aria-describedby="edition-note">
+    <form method="dialog">
+      <h2 id="edition-title">같은 이름의 문서가 있습니다</h2>
+      <p id="edition-name"></p>
+      <label id="edition-target-row" hidden>대체할 문서<select id="edition-target"></select></label>
+      <p id="edition-note" class="note">대체하면 새 파일이 대표 판본이 됩니다. 이전 판본도 전체 질문에 포함되며 따로 선택할 수 있습니다.</p>
+      <p id="edition-grade" class="note" hidden></p>
+      <div class="edition-actions">
+        <button type="submit" value="cancel" class="link">취소</button>
+        <button type="submit" value="keep" class="secondary" autofocus>별도 문서로 등록</button>
+        <button type="submit" value="replace" id="edition-replace">대표 판본으로 대체</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="chart-tip" class="chart-tip" role="presentation" hidden></div>
+
+  <!-- The booklet introduction over the question screen. The main address (/) opens with it; its buttons
+       (data-ask) hand over to the question box (app.js) and Esc puts it away. book.js turns the pages. -->
+  <!-- tabindex="-1": opening the book focuses the book itself (book-layer.js, book.js), not its first button, so no
+       button shows a focus ring at first and the arrow keys turn its pages at once. -->
+  <dialog id="book-layer" class="book-layer" aria-label="Akasha 소개" tabindex="-1">
+<div class="stage" id="stage">
+  <div class="top"><strong>Akasha</strong><span class="hint" id="hint" aria-hidden="true">휠, 모서리 끌기, ← → 키로 넘깁니다</span><button class="button primary" type="button" data-ask="open">바로 시작하기</button></div>
+  <div class="desk">
+    <div class="book" id="book">
+      <div class="ribbon" aria-hidden="true"></div>
+      <nav class="thumbs" id="thumbs" aria-label="장 고르기"></nav>
+      <div class="page l" id="left"></div>
+      <div class="paper-stack l" aria-hidden="true"><div class="paper-cut"></div></div>
+      <div class="page r" id="right"></div>
+      <div class="paper-stack r" aria-hidden="true"><div class="paper-cut"></div></div>
+      <div class="turn" id="turn" hidden aria-hidden="true" inert></div>
+      <div class="cleaf" id="cleaf" hidden aria-hidden="true" inert>
+        <div class="cface f" id="cfront"></div>
+        <div class="cface b" id="cback"></div>
+        <div class="board-edge edge-left"></div>
+        <div class="board-edge edge-right"></div>
+        <div class="board-edge edge-top"></div>
+        <div class="board-edge edge-bottom"></div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <button id="prev" type="button" aria-label="앞 장"><img src="icons/chevron-right.svg" alt="" class="flip-x"></button>
+    <span id="where" role="status" aria-live="polite">표지</span>
+    <div class="bar"><i id="barfill"></i></div>
+    <span id="count" class="num"></span>
+    <button id="next" type="button" aria-label="다음 장"><img src="icons/chevron-right.svg" alt=""></button>
+  </div>
+</div>
+
+<div class="stack" id="stack"><div class="top"><strong>Akasha</strong><button class="button primary" type="button" data-ask="open">바로 시작하기</button></div></div>
+
+<!-- Each section is one spread: its first child is the left page, its second the right page (an empty template means no page).
+     Chapter numbers come from the order of .toc entries; tabs and page numbers are filled in by book.js. -->
+<div hidden id="spreads">
+  <section data-title="표지">
+    <template></template>
+    <div class="cover"><div class="frame"><h1 class="mark">AKASHA</h1><p class="kana">아카샤</p>
+      <img class="rule" src="icons/akasha-binding.svg" width="240" height="142" alt="" draggable="false">
+    </div></div>
+  </section>
+  <section data-title="차례">
+    <div class="pg bare title-page">
+      <p class="title-mark">Akasha</p>
+      <img class="frontispiece" src="icons/akasha-binding.svg" width="240" height="142" alt="펼친 책 위로 떠오르는 별" draggable="false">
+    </div>
+
+    <div class="pg toc-page"><h2>차례</h2>
+      <ol class="toc">
+        <li><button type="button" data-go="2" data-side="l" data-tab="강점">강점</button><span class="lead"></span><span class="num" data-folio></span></li>
+        <li><button type="button" data-go="9" data-side="l" data-tab="사례">사례</button><span class="lead"></span><span class="num" data-folio></span></li>
+        <li><button type="button" data-go="10" data-side="l">사용법</button><span class="lead"></span><span class="num" data-folio></span></li>
+        <li><button type="button" data-go="10" data-side="r">질문 예시</button><span class="lead"></span><span class="num" data-folio></span></li>
+        <li><button type="button" data-go="11" data-side="l">AI 연결</button><span class="lead"></span><span class="num" data-folio></span></li>
+        <li><button type="button" data-go="12" data-side="l">유의 사항</button><span class="lead"></span><span class="num" data-folio></span></li>
+        <li><button type="button" data-go="12" data-side="r">오픈소스</button><span class="lead"></span><span class="num" data-folio></span></li>
+      </ol></div>
+  </section>
+  <section data-title="사내 자료 검색">
+    <div class="pg strength-page">
+      <p class="spread-label"><i>01</i> 사내 자료 검색</p>
+      <h2>여러 부서에 흩어진<br>자료를 한곳에서</h2>
+      <p class="body">보고서와 발표 자료, 사업 계획서를 한 번에 검색하세요.</p>
+      <details class="book-more no-turn"><summary>지원 형식과 범위</summary>
+        <p>게스트 서버에서 PDF, PPTX, DOCX, XLSX, CSV를 추가할 수 있습니다. 등록한 자료 중 열람 권한이 있는 문서만 검색합니다.</p>
+      </details>
+    </div>
+    <div class="pg art-page">
+      <figure class="book-art library-art" aria-label="시장 조사, 투자 검토, 사업 계획 자료를 한 번에 검색하는 예시">
+        <div class="file-pair">
+          <div class="paper-tile"><b>시장 조사</b><small>PDF</small></div>
+          <div class="paper-tile"><b>투자 검토</b><small>PPTX</small></div>
+          <div class="paper-tile"><b>사업 계획</b><small>XLSX</small></div>
+        </div>
+        <span class="tag-join" aria-hidden="true"></span>
+        <div class="art-pill">유럽 진출을 검토한 자료가 있나요?</div>
+      </figure>
+    </div>
+  </section>
+  <section data-title="팀 태그">
+    <div class="pg strength-page">
+      <p class="spread-label"><i>02</i> 팀 태그</p>
+      <h2>팀에서 쓰던 태그로<br>새 보고서도 분류</h2>
+      <p class="body">팀의 기존 태그 중 새 보고서에 맞는 태그를 추천합니다. 제목이 달라도 같은 태그로 모아 질문할 수 있습니다.</p>
+      <details class="book-more no-turn"><summary>태그로 질문 범위 좁히기</summary>
+        <p>‘검색 범위’에서 태그 옆에 체크하면 묶음 전체가 선택됩니다. 태그 이름을 누르면 목록이 접히거나 펼쳐집니다. 필요한 문서만 따로 선택할 수도 있습니다.</p>
+        <p>문서 옆 ‘태그 관리’에서 추천 이유를 확인하고 수정하세요. 설정에서 ‘자동 태그 AI 검토’를 켜면 연결한 AI가 승인한 태그만 자동으로 붙입니다.</p>
+      </details>
+    </div>
+    <div class="pg art-page">
+      <figure class="book-art tag-art" aria-label="충전 인프라 태그가 붙은 두 자료를 고르고 연구 논문은 제외한 예시">
+        <div class="file-pair">
+          <div class="paper-tile"><b>고속도로 급속<br>충전망 구축 계획</b><small>PDF</small></div>
+          <div class="paper-tile"><b>공동주택 주차장<br>전력 설비 검토</b><small>PPTX</small></div>
+        </div>
+        <span class="tag-join" aria-hidden="true"></span>
+        <div class="paper-tile tag-demo">
+          <p><span class="tg-k">주제</span><span class="tg on">충전 인프라</span><span class="tg">배터리</span></p>
+          <p><span class="tg-k">유형</span><span class="tg out">연구 논문</span><span class="tg">보고서</span></p>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section data-title="한·영 문서 검색">
+    <div class="pg strength-page">
+      <p class="spread-label"><i>03</i> 한·영 문서 검색</p>
+      <h2>한국어로 물어도<br>영문 보고서까지</h2>
+      <p class="body">KURE의 의미 검색과 BM25의 키워드 검색 결과를 함께 보여 줍니다. OpenVINO를 활용해 일반 사무용 PC의 CPU로도 문서를 임베딩할 수 있습니다.</p>
+      <details class="book-more no-turn"><summary>KURE-Sparse-nano와 OpenVINO</summary>
+        <p>임베딩은 문장의 뜻을 검색에 쓸 수 있는 숫자로 바꾸는 작업입니다. 한·영 문서용 경량 모델 KURE-Sparse-nano를 사용해 고성능 CPU나 별도 GPU, 외부 AI 연결이 필요 없습니다.</p>
+      </details>
+    </div>
+    <div class="pg art-page hybrid-page">
+      <img class="hybrid-search" src="guide/hybrid-search.png" width="1402" height="1122"
+           alt="OpenVINO로 실행한 KURE의 의미 검색과 BM25의 키워드 검색 결과가 한곳에 모입니다.">
+    </div>
+  </section>
+  <section data-title="사내 검색">
+    <div class="pg strength-page">
+      <p class="spread-label"><i>04</i> 사내 검색</p>
+      <h2>기밀 보고서도<br>사내에서 바로 검색</h2>
+      <p class="body">Akasha를 설치한 업무용 PC나 사내 서버의 CPU로 보고서를 검색합니다. 검색에는 별도의 AI 서버가 필요 없습니다.</p>
+      <details class="book-more no-turn"><summary>검색과 AI 답변의 차이</summary>
+        <p>사내에서 답변까지 작성하려면 로컬 AI를 선택하세요. 외부 AI와 데모 키를 사용하면 질문과 문서 내용이 해당 서비스로 전송될 수 있습니다.</p>
+      </details>
+    </div>
+    <div class="pg art-page">
+      <figure class="book-art local-art" aria-label="업무용 PC에서 외부 AI 호출 없이 보고서를 검색하는 예시">
+        <div class="local-boundary">
+          <b>업무용 PC</b>
+          <div class="paper-tile"><small>PDF 12쪽</small>사내 검토 자료<strong>공급망 위험 검토 보고서</strong><i></i><i></i><i></i></div>
+        </div>
+        <figcaption>문서 검색만 할 때 외부 AI 호출 <b>0회</b></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section data-title="문서 등급별 전송 정책">
+    <div class="pg strength-page">
+      <p class="spread-label"><i>05</i> 문서 등급별 전송 정책</p>
+      <h2>사내 열람은 허용,<br>외부 AI 전송은 차단</h2>
+      <p class="body">같은 사람이 볼 수 있는 자료라도 문서 등급에 따라 외부 AI로 보낼 수 있는 범위를 제한합니다.</p>
+      <details class="book-more no-turn"><summary>외부 전송을 차단하는 기준</summary>
+        <p>등급을 사용하는 환경에서 차단 기준을 3등급으로 정하면 1~2등급 문서만 외부 AI로 보낼 수 있습니다.</p>
+      </details>
+    </div>
+    <div class="pg art-page cool-page">
+      <figure class="book-art policy-art" aria-label="열람은 1~5등급, 외부 전송은 1~2등급으로 제한한 예시">
+        <div class="paper-tile">
+          <p>내가 볼 수 있는 문서 등급</p>
+          <div class="allow-row"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></div>
+          <p>외부 AI 전송 가능 등급</p>
+          <div class="allow-row send-row"><b>1</b><b>2</b><i></i><i></i><i></i></div>
+          <div class="block-example">외부 전송 차단 <strong>3등급부터</strong></div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section data-title="AI 연결 방식">
+    <div class="pg strength-page">
+      <p class="spread-label"><i>06</i> AI 연결</p>
+      <h2>회사 정책에 맞는<br>AI를 선택하세요</h2>
+      <p class="body">사내에 설치한 모델을 쓰거나 회사에서 승인한 외부 AI 서비스에 연결할 수 있습니다.</p>
+      <details class="book-more no-turn"><summary>연결에 필요한 준비 사항</summary>
+        <p>외부 AI에는 이용할 회사의 API 키가 필요합니다. 로컬 AI는 Ollama에 설치한 모델을 사용합니다. 기본 선택인 데모 키(GPT Luna)는 처음에 OpenAI API 키를 등록하세요.</p>
+      </details>
+    </div>
+    <div class="pg art-page cool-page">
+      <div class="book-art connection-art">
+        <div class="paper-tile" hidden>
+          <p>외부 AI</p><strong>API 키</strong><span>회사에서 승인한 서비스에 연결</span>
+        </div>
+        <div class="paper-tile" hidden>
+          <p>로컬 AI</p><strong>Ollama</strong><span>이 PC에 설치한 모델로 처리</span>
+        </div>
+        <div class="paper-tile">
+          <p>데모 키</p><strong>GPT Luna</strong><span>처음 사용할 때 OpenAI API 키 등록</span>
+        </div>
+        <div class="connection-switch" role="group" aria-label="AI 연결 방식 살펴보기">
+          <button type="button" aria-pressed="false">외부 AI</button>
+          <button type="button" aria-pressed="false">로컬 AI</button>
+          <button type="button" aria-pressed="true" aria-label="데모 키(GPT Luna)">데모 키</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section data-title="양자내성 암호화 백업">
+    <div class="pg strength-page">
+      <p class="spread-label"><i>07</i> 양자내성 암호화 백업</p>
+      <h2>귀중한 데이터를<br>안전하게</h2>
+      <p class="body">문서 원본과 태그, 열람 등급을 한 번에 백업하세요. 백업 키를 보호하기 위해 양자내성 암호화 기술을 적용했습니다.</p>
+      <details class="book-more no-turn"><summary>암호화 방식과 복원 조건</summary>
+        <p>ML-KEM-768로 백업 키를 보호하고 AES-256-GCM으로 데이터를 암호화합니다.</p>
+        <p>지원 서버의 ‘설정 → 데이터 관리·백업’에서 내보낸 백업 파일과 개인키 파일은 따로 보관하세요. 복원하려면 두 파일과 개인키 암호, 같은 발행 검증 키를 가진 서버가 필요합니다.</p>
+      </details>
+    </div>
+    <div class="pg art-page">
+      <figure class="book-art backup-art" aria-label="작업공간에서 암호화 백업 파일과 보호된 개인키 파일을 따로 저장합니다.">
+        <div class="paper-tile backup-origin">
+          <b>작업공간</b>
+          <span>문서 · 태그 · 열람 등급</span>
+        </div>
+        <div class="backup-files">
+          <div class="paper-tile">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="5" y="13" width="22" height="16" rx="3"/>
+              <path d="M9 13V9a7 7 0 0 1 14 0v4M16 20v3"/>
+            </svg>
+            <b>암호화 백업</b><span>.akash</span>
+          </div>
+          <div class="paper-tile">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M14 13a8 8 0 1 1 5 5L8 29H3v-5l3-3h4v-4z"/>
+              <circle cx="23" cy="9" r="1.4"/>
+            </svg>
+            <b>보호된 개인키</b><span>.akey</span>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section data-title="사례 · 미국 경제전망">
+    <div class="pg case-copy">
+      <p class="spread-label"><i>02</i> 실제 질문 · 영문 자료 비교</p>
+      <h2 data-pen="1600">미 연준이 2025년 3월, 6월, 9월에 발표한 2025년 실질 GDP 성장률 전망 중앙값은 순서대로 어떻게 바뀌었어?</h2>
+      <p class="case-reports"><strong>미 연준 · Summary of Economic Projections</strong>2025년 3월호, 6월호, 9월호</p>
+    </div>
+    <div class="pg art-page">
+      <figure class="book-art case-art">
+        <div class="paper-tile">
+          <div class="case-meta"><b>2025년 실질 GDP 성장률</b><span>전망 중앙값</span></div>
+          <div class="forecast-chart">
+              <div class="forecast-plot" aria-hidden="true">
+                <svg viewBox="0 0 300 100" fill="none" stroke="currentColor">
+                  <path d="M30 15V100M150 75V100M270 35V100" stroke-dasharray="2 3" opacity=".32"/>
+                  <path d="M30 15L150 75L270 35" stroke-width="2.6" stroke-linejoin="round"/>
+                  <g fill="white" stroke-width="2.4"><circle cx="30" cy="15" r="4.8"/><circle cx="150" cy="75" r="4.8"/><circle cx="270" cy="35" r="4.8"/></g>
+                </svg>
+              </div>
+              <div class="forecast-point"><span>3월</span><b>1.7%</b></div>
+              <div class="forecast-point"><span>6월</span><b>1.4%</b></div>
+              <div class="forecast-point"><span>9월</span><b>1.6%</b></div>
+          </div>
+          <p class="case-source">미 연준 · 보고서 3건의 표 1 · 각 PDF 2쪽</p>
+        </div>
+        <figcaption class="bk-excerpt" data-pen="1450">2025년 실질 GDP 성장률 전망 중앙값은 <mark>3월 1.7%</mark>에서 <mark>6월 1.4%</mark>로 낮아졌다가, <mark>9월 1.6%</mark>로 높아졌습니다.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section data-title="사용법 · 질문 예시">
+    <div class="pg guide-copy">
+      <p class="spread-label"><i>03</i> 사용법</p>
+      <h2>궁금한 내용만 입력하세요</h2>
+      <div class="rulebox"><h3>문서 이름을 몰라도 됩니다</h3><p>채팅창에 평소 말하듯 질문을 보내세요. 문서를 따로 고르지 않으면 열람 가능한 자료 전체를 검색합니다.</p></div>
+      <div class="rulebox"><h3>문서 찾기부터 요약까지</h3><p>“포드 관련 문서를 찾아 줘”라고 입력한 뒤, “첫 번째 문서를 요약해 줘”라고 이어서 요청할 수 있습니다.</p></div>
+      <div class="rulebox"><h3>메뉴는 필요할 때만</h3><p>‘검색 범위’에서 문서나 태그를 고를 수 있습니다. 채팅창에 ‘/’를 먼저 입력하면 명령어 목록이 열립니다.</p></div>
+      <div class="rulebox"><h3>근거 확인하기</h3><p>‘원문 보기’를 누르면 해당 페이지에서 수치의 단위와 앞뒤 문장을 확인할 수 있습니다.</p></div>
+    </div>
+    <div class="pg art-page cool-page guide-art" data-head="질문 예시">
+      <div class="book-art">
+        <figure class="shot">
+          <div class="workspace-art" role="img" aria-label="가운데 채팅창에 질문을 입력하면 오른쪽에서 근거를 확인할 수 있습니다.">
+            <div class="library-sketch"><b>문서</b><i></i><i></i><i></i></div>
+            <div class="chat-sketch"><b>포드 2분기 매출은?</b><i></i><i></i><span></span></div>
+            <div class="source-sketch"><b>근거</b><i></i><i></i><i></i><i></i></div>
+          </div>
+        </figure>
+        <div class="paper-tile sample-questions">
+          <h3>질문 예시</h3>
+          <p>군집주행 관련 문서를 찾아 줘.</p>
+          <p>첫 번째 문서를 요약해 줘.</p>
+          <p>포드의 2024년 2분기 매출은 얼마야?</p>
+          <p>GM의 2024년 2분기 차종별 인도량 표를 보여 줘.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section data-title="AI 연결">
+    <div class="pg guide-copy ai-page">
+      <p class="spread-label"><i>05</i> AI 연결</p>
+      <h2>AI 연결 준비하기</h2>
+      <p class="body">‘설정 → AI 연결’에서 방식을 선택하세요. 처음에는 데모 키가 선택돼 있습니다.</p>
+      <div class="rulebox"><h3>데모 키(GPT Luna)</h3><p>처음에는 OpenAI API 키를 입력하고 전송과 비용을 확인한 뒤 ‘데모 키 등록하고 연결’을 누르세요.</p></div>
+      <div class="rulebox"><h3>외부 AI</h3><p>회사와 모델을 고르고 해당 서비스의 API 키를 입력하세요.</p></div>
+      <div class="rulebox"><h3>로컬 AI</h3><p>Ollama를 실행하고 이 PC에 설치한 모델을 선택하세요.</p></div>
+      <p class="note ai-foot">외부 AI와 데모 키를 쓰면 승인한 문서 내용이 외부로 전송되며 사용료가 발생할 수 있습니다.</p>
+    </div>
+    <div class="pg art-page cool-page">
+      <figure class="book-art model-art" aria-label="AI 연결 방식 세 가지">
+        <div class="paper-tile"><small>데모 키</small><b>GPT Luna</b></div>
+        <div class="paper-tile"><small>외부 AI</small><b>API 키</b></div>
+        <div class="paper-tile"><small>로컬 AI</small><b>Ollama</b></div>
+      </figure>
+    </div>
+  </section>
+  <section data-title="유의 사항 · 오픈소스">
+    <div class="pg guide-copy end-page" data-head="유의 사항">
+      <h2 class="spread-label"><i>06</i> 유의 사항</h2>
+      <div class="book-notes">
+        <div class="rulebox">
+          <h3>질문은 하나씩</h3>
+          <p>여러 질문을 한꺼번에 보내면 답변이나 출처가 빠질 수 있습니다. 수치를 물을 때는 기업과 기간도 적어 주세요.</p>
+        </div>
+        <div class="rulebox">
+          <h3>발표 자료와 엑셀 파일</h3>
+          <p>슬라이드와 두 단 문서는 읽는 순서를 확인하세요. XLSX는 저장된 값만 읽습니다. 수식 재계산, 피벗·차트, XLS·XLSM은 지원하지 않습니다.</p>
+        </div>
+        <div class="rulebox">
+          <h3>스캔 PDF 문자 인식(OCR)</h3>
+          <p>자동 문자 인식은 스캔한 쪽과 큰 이미지의 글자를 읽습니다. PDF 전체는 ‘원문 보기 → ⋯ → 전체 문자 인식 (OCR)’에서 실행하세요. 숫자와 단위는 해당 쪽과 대조하세요.</p>
+        </div>
+        <div class="rulebox">
+          <h3>AI 답변과 핵심 정리</h3>
+          <p>같은 질문에도 인용하는 근거가 달라질 수 있습니다. 긴 보고서에서 일부 내용을 건너뛰면 ‘일부만 정리’로 표시합니다.</p>
+        </div>
+      </div>
+    </div>
+    <div class="pg art-page cool-page end-page oss" data-head="오픈소스">
+      <h2 class="spread-label"><i>07</i> 오픈소스</h2>
+      <div class="book-art credits">
+        <div class="paper-tile">
+          <table aria-label="기본 검색 환경의 주요 오픈소스와 라이선스">
+            <tr><th colspan="2">문서 읽기 · 문자 인식</th></tr>
+            <tr><td>pdfplumber · pdfminer.six</td><td>MIT</td></tr>
+            <tr><td>pypdfium2 (PDFium)</td><td>Apache-2.0 · BSD-3</td></tr>
+            <tr><td>python-pptx · python-docx · openpyxl</td><td>MIT</td></tr>
+            <tr><td>lxml · Pillow</td><td>BSD-3 · MIT-CMU</td></tr>
+            <tr><td>Tesseract OCR</td><td>Apache-2.0</td></tr>
+            <tr><th colspan="2">검색 · 저장</th></tr>
+            <tr><td>KURE-Sparse-nano</td><td>Apache-2.0</td></tr>
+            <tr><td>OpenVINO · Tokenizers</td><td>Apache-2.0</td></tr>
+            <tr><td>NumPy · SQLite</td><td>BSD-3 · 퍼블릭 도메인</td></tr>
+            <tr><th colspan="2">검증 · 화면 · AI 연결</th></tr>
+            <tr><td>Pydantic · Babel · pycountry</td><td>MIT · BSD-3 · LGPL-2.1</td></tr>
+            <tr><td>Pretendard · Lucide</td><td>OFL-1.1 · ISC/MIT</td></tr>
+            <tr><td>Ollama</td><td>MIT</td></tr>
+          </table>
+        </div>
+        <a class="paper-tile book-repository no-turn" href="https://github.com/goalan70-eng/finalprojectpublic"
+           target="_blank" rel="noopener noreferrer" aria-label="Akasha GitHub 저장소 열기 (새 탭)">
+          <span>
+            <span class="repository-link">GitHub</span>
+            <span class="repository-url">https://github.com/<wbr>goalan70-eng/<wbr>finalprojectpublic</span>
+          </span>
+          <img class="repository-qr" src="icons/akasha-repository-qr.svg" alt="Akasha 저장소 QR 코드">
+        </a>
+      </div>
+    </div>
+  </section>
+  <section data-title="뒤표지">
+    <div class="cover back-cover"><div class="frame">
+      <!-- The whole middle of the back cover is the way in (2026-12-09 user: "그 부근을 누르면 챗봇화면으로"). -->
+      <button class="cover-start" type="button" data-ask="ai"><span class="cs-rule"></span><span class="cs-word">질문 시작하기</span><span class="cs-rule"></span></button>
+      <div class="foot">
+        <span class="vol" data-live="vol"></span>
+      </div></div></div>
+    <template></template>
+  </section>
+</div>
+
+  </dialog>
+</body>
+</html>

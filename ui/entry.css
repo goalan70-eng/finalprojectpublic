@@ -1,0 +1,48 @@
+@font-face {
+  font-family: Pretendard; font-weight: 45 920; font-display: swap;
+  src: url("/fonts/PretendardVariable.woff2") format("woff2-variations");
+}
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light dark;
+  --page: #f0f2f5; --paper: #fff; --line: #d9dfe6; --ink: #202a36; --muted: #55667a;
+  --accent: #243b53; --on-accent: #fff; --focus: #3973ab; --error: #af2631; --green: #20745b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #15191f; --paper: #20262e; --line: #434e5a; --ink: #eff6ff; --muted: #bac7d7;
+    --accent: #c9ddf5; --on-accent: #172b40; --focus: #91bbef; --error: #ff9f98; --green: #92ddbc;
+  }
+}
+body {
+  display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 16px; margin: 0;
+  font: 15px/1.5 Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); background: var(--page);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+main {
+  width: min(100%, 414px); padding: clamp(22px, 6vw, 36px); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 12px 40px #172b400a;
+}
+header, strong, #online, .field { display: flex; align-items: center; }
+header { justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+strong { font-size: 24px; color: var(--accent); letter-spacing: -.045em; gap: 7px; }
+#online { gap: 7px; font-size: 13px; font-weight: 550; color: var(--muted); }
+#online::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+#online[data-ready]::before { background: var(--green); }
+label { font-weight: 650; }
+.field { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.field:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 12%, transparent); }
+input, button { font: inherit; color: inherit; border: 0; background: none; min-height: 46px; }
+input { width: 100%; min-width: 0; outline: none; font-size: 16px; padding: 10px 0 10px 14px; }
+input::placeholder { color: var(--muted); font-size: 14px; }
+button { cursor: pointer; font-weight: 650; border-radius: 10px; }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button:disabled { cursor: wait; opacity: .65; }
+#show-password { flex: none; padding: 0 14px; color: var(--muted); font-size: 13px; }
+button[type=submit] { width: 100%; margin-top: 20px; background: var(--accent); color: var(--on-accent); }
+button[type=submit]:hover { filter: brightness(1.1); }
+#entry-error { margin: 10px 0 0; color: var(--error); font-size: 14px; }
+#entry-notice { margin: 12px 0 0; font-size: 14px; line-height: 1.55; }
+#entry-recovery { margin-top: 16px; font-size: 14px; }
+#entry-recovery summary { cursor: pointer; color: var(--accent); }
+#entry-recovery label { display: block; margin-top: 12px; }

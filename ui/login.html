@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 · Akasha</title>
+  <link rel="stylesheet" href="/login.css">
+  <script type="module" src="/login.js"></script>
+</head>
+<body>
+  <main class="login">
+    <p class="brand">Akasha <span>지식 아카이브</span></p>
+    <h1>로그인</h1>
+    <form id="login-form" method="post" action="/login.html">
+      <label for="username">계정</label>
+      <input id="username" type="text" autocomplete="username" maxlength="64" required autofocus>
+      <label for="password">비밀번호</label>
+      <input id="password" type="password" autocomplete="current-password" maxlength="256" required>
+      <button type="submit">로그인</button>
+      <p id="login-error" role="alert" hidden></p>
+    </form>
+  </main>
+</body>
+</html>

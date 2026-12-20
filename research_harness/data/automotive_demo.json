@@ -1,0 +1,312 @@
+[
+  {
+    "file": "ford-2025-q2-sales.pdf",
+    "title": "포드(Ford) 2025년 2분기 미국 판매 실적",
+    "topics": ["포드", "판매 실적", "자동차"],
+    "url": "https://s205.q4cdn.com/882619693/files/doc_news/2025/Jul/01/Ford-U-S-Q2-2025-Sales-Release.pdf",
+    "size": 174353,
+    "pages": 6,
+    "sha256": "6218d1701311b1f9c83ce314287f81a24fc25ee70e2ded7d1716f3ed5a7857ab"
+  },
+  {
+    "file": "ford-2024-q2-earnings.pdf",
+    "title": "포드(Ford) 2024년 2분기 경영 실적",
+    "topics": ["포드", "경영 실적", "자동차"],
+    "url": "https://s205.q4cdn.com/882619693/files/doc_financials/2024/q2/Q2-2024-Ford-Earnings-Press-Release.pdf",
+    "size": 702370,
+    "pages": 21,
+    "sha256": "30d231bd9935c2e8dd2f56753ac2259738108bc12cafabfa26848b7e427bb81a"
+  },
+  {
+    "file": "honda-2025-sep-production.pdf",
+    "title": "혼다(Honda) 2025년 9월 자동차 생산·판매·수출",
+    "topics": ["혼다", "생산 실적", "판매 실적"],
+    "publisher": "Honda Motor Co., Ltd.",
+    "url": "https://global.honda/content/dam/site/global-en/newsroom-new/cq_img/news/2025/10/c251027aeng/c251027aeng.pdf",
+    "size": 311214,
+    "pages": 1,
+    "sha256": "a1b7ea31bd4d09ca76884fc6fd92bc0f86515a1f5e054a09d87ee2459182151c"
+  },
+  {
+    "file": "gm-2023-q2-deliveries.pdf",
+    "title": "GM 2023년 2분기 미국 차종별 인도량",
+    "topics": ["GM", "판매 실적", "자동차"],
+    "url": "https://investor.gm.com/static-files/54224c7a-7000-42c4-8f7a-47f5aecc4e33",
+    "size": 123917,
+    "pages": 1,
+    "sha256": "447545edb209029e98769d8922d3244577a27606d3954226bfb696324df3fca5"
+  },
+  {
+    "file": "gm-2023-shareholder-letter.pdf",
+    "title": "GM 2023년 11월 주주 서한",
+    "topics": ["GM", "주주환원", "자동차"],
+    "url": "https://investor.gm.com/static-files/a712bd54-4a00-436b-a2c3-6482b81cc546",
+    "size": 62794,
+    "pages": 3,
+    "sha256": "bbfb78a3152ab064c23c69c21ffb2f161638e45a59c8186002ac045b374f8dad"
+  },
+  {
+    "file": "fhwa-truck-platooning.pdf",
+    "title": "차량 간 통신으로 구현하는 트럭 군집주행",
+    "topics": ["자동차 기술", "차량 통신", "군집주행"],
+    "publisher": "Federal Highway Administration",
+    "rights": "Public Domain",
+    "record": "https://rosap.ntl.bts.gov/view/dot/87516",
+    "url": "https://rosap.ntl.bts.gov/view/dot/87516/dot_87516_DS1.pdf",
+    "size": 497321,
+    "pages": 1,
+    "sha256": "fe0367a10c61750d07dcdfc5f0fec816631645b1606375ba5d622f3fb491e52d"
+  },
+  {
+    "file": "fhwa-cav-telematics.pdf",
+    "title": "커넥티드 자율주행차의 실시간 주행 데이터 분석",
+    "topics": ["자동차 기술", "자율주행", "텔레매틱스"],
+    "publisher": "Federal Highway Administration",
+    "rights": "Public Domain",
+    "record": "https://rosap.ntl.bts.gov/view/dot/78952",
+    "url": "https://rosap.ntl.bts.gov/view/dot/78952/dot_78952_DS1.pdf",
+    "size": 268206,
+    "pages": 2,
+    "sha256": "194ef1883e6cdbffab93b2768ec3826fa3052a2892866dc9d8fc1d07917adcc3"
+  },
+  {
+    "file": "fhwa-cda-scenarios.pdf",
+    "title": "협력 자율주행 시험 시나리오 설계",
+    "topics": ["자동차 기술", "자율주행", "차량 시험"],
+    "publisher": "Federal Highway Administration",
+    "rights": "Public Domain",
+    "record": "https://rosap.ntl.bts.gov/view/dot/92509",
+    "url": "https://rosap.ntl.bts.gov/view/dot/92509/dot_92509_DS1.pdf",
+    "size": 605109,
+    "pages": 2,
+    "sha256": "2a5f48fccf3c931bd3399b32f08f208b44c315ba39ffc887637f317dddb7091c"
+  },
+  {
+    "file": "fhwa-cda-trajectory.pdf",
+    "title": "고정 신호 교차로의 자율주행차 주행 궤적 최적화",
+    "topics": ["자동차 기술", "자율주행", "경로 최적화"],
+    "publisher": "Federal Highway Administration",
+    "rights": "Public Domain",
+    "record": "https://rosap.ntl.bts.gov/view/dot/87349",
+    "url": "https://rosap.ntl.bts.gov/view/dot/87349/dot_87349_DS1.pdf",
+    "size": 1191316,
+    "pages": 4,
+    "sha256": "f362a72cfbc5f322751a678185425b30187177cc047fc9a4b8812064c21fbc5e"
+  },
+  {
+    "file": "fhwa-cda-signal-control.pdf",
+    "title": "협력 자율주행을 위한 교통 신호 제어 최적화",
+    "topics": ["자동차 기술", "차량 통신", "신호 제어"],
+    "publisher": "Federal Highway Administration",
+    "rights": "Public Domain",
+    "record": "https://rosap.ntl.bts.gov/view/dot/88870",
+    "url": "https://rosap.ntl.bts.gov/view/dot/88870/dot_88870_DS1.pdf",
+    "size": 1447087,
+    "pages": 4,
+    "sha256": "df56e0b294f162132bd1aca5254f31cb4b5cd145b7e3695b8f9bde69506ef325"
+  },
+  {
+    "file": "hyundai-sustainability-2026-ko.pdf",
+    "title": "현대자동차 2026 지속가능성 보고서 요약본 (2025년 실적)",
+    "topics": ["현대자동차", "지속가능경영", "탄소중립"],
+    "publisher": "Hyundai Motor Company",
+    "url": "https://org1.hyundai.com/content/dam/hyundai/kr/ko/images/company-intro/sustain-manage/2026/hmc-sr-summary-kr-2026.pdf",
+    "size": 2420650,
+    "pages": 13,
+    "sha256": "24896420f79aa29cd8b31ab64bbca605cc1a8ce01577c69c1370d66e59561298"
+  },
+  {
+    "file": "tesla-2025-q4-results.pdf",
+    "title": "테슬라(Tesla) 2025년 4분기 및 연간 경영 실적",
+    "topics": ["테슬라", "경영 실적", "전기차"],
+    "publisher": "Tesla, Inc.",
+    "url": "https://ir.tesla.com/_flysystem/s3/sec/000162828026003837/tsla-20260128-gen.pdf",
+    "size": 6271356,
+    "pages": 38,
+    "sha256": "ebd9f34b89681f58761f353b62ec29e53082d55eeb96bc3d30cb9510fc458b20"
+  },
+  {
+    "file": "toyota-fy2025-q1-results.pdf",
+    "title": "토요타(Toyota) 2025 회계연도 1분기 실적 (2024년 4~6월)",
+    "topics": ["토요타", "경영 실적", "판매 실적"],
+    "publisher": "Toyota Motor Corporation",
+    "url": "https://global.toyota/pages/global_toyota/ir/financial-results/2025_1q_presentation_en.pdf",
+    "size": 2363186,
+    "pages": 11,
+    "sha256": "ea7d52df79a8d32ebdf51e6b116e2bc3950c53b5c849671f356356c2088f71db"
+  },
+  {
+    "file": "volkswagen-2025-h1-deliveries.pdf",
+    "title": "폭스바겐그룹 2025년 상반기 세계 판매 및 전기차 인도량",
+    "topics": ["폭스바겐", "전기차", "판매 실적"],
+    "publisher": "Volkswagen Group",
+    "url": "https://www.volkswagen-group.com/en/press-releases/volkswagen-group-delivers-around-50-percent-more-all-electric-vehicles-worldwide-19423/download?disposition=attachment",
+    "size": 244219,
+    "pages": 6,
+    "sha256": "a20d15dda27abacc7dd8d4b5b50af1cb3db807f5d8fa0e6852a5f94cc13c846d"
+  },
+  {
+    "file": "stellantis-2025-q1-results.pdf",
+    "title": "스텔란티스 2025년 1분기 매출 및 지역별 출하량",
+    "topics": ["스텔란티스", "경영 실적", "출하량"],
+    "publisher": "Stellantis",
+    "url": "https://www.stellantis.com/content/dam/stellantis-corporate/news/press-releases/2025/april/30-04-25/en/EN-20250430-Stellantis-Q12025-Results.pdf",
+    "size": 521157,
+    "pages": 6,
+    "sha256": "6dc4cfe255e7b4957c1f1bfa7991ca35982c0fd9fb115f1da72c5da6ad34985e"
+  },
+  {
+    "file": "honda-2025-dec-production.pdf",
+    "title": "혼다(Honda) 2025년 12월 및 연간 자동차 생산·판매·수출",
+    "topics": ["혼다", "생산 실적", "판매 실적"],
+    "publisher": "Honda Motor Co., Ltd.",
+    "url": "https://global.honda/content/dam/site/global-en/newsroom-new/cq_img/news/2026/01/c260129eng/c260129eng.pdf",
+    "size": 311555,
+    "pages": 1,
+    "sha256": "d9fd369a78726bd4d0664fbc5b1c03133b6b9621828ed8bb99c825e60606af07"
+  },
+  {
+    "file": "nissan-2025-dec-sales.pdf",
+    "title": "닛산(Nissan) 2025년 12월 및 연간 지역별 판매·생산·수출",
+    "topics": ["닛산", "판매 실적", "생산 실적"],
+    "publisher": "Nissan Motor Co., Ltd.",
+    "url": "https://www.nissan-global.com/JP/IR/PERFORMANCE/ASSETS/2025/PDF/Nissan_Sales_202512.pdf",
+    "size": 146779,
+    "pages": 5,
+    "sha256": "0d39107cddf5e9379aaf94551c0dbe478692de74681249840c24922825cdf73e"
+  },
+  {
+    "file": "mazda-2025-dec-sales.pdf",
+    "title": "마쓰다(Mazda) 2025년 12월 및 연간 생산·판매 실적",
+    "topics": ["마쓰다", "생산 실적", "판매 실적"],
+    "publisher": "Mazda Motor Corporation",
+    "url": "https://newsroom.mazda.com/en/publicity/release/2026/202601/260129b.pdf",
+    "size": 470918,
+    "pages": 3,
+    "sha256": "3c414aca20f3d2fd099d27ce1c42c09525febe69c78c424e2bf1a3731c7b56ac"
+  },
+  {
+    "file": "subaru-2025-dec-production.pdf",
+    "title": "스바루(Subaru) 2025년 12월 및 연간 생산·내수 판매·수출",
+    "topics": ["스바루", "생산 실적", "판매 실적"],
+    "publisher": "Subaru Corporation",
+    "url": "https://www.subaru.co.jp/en/ir/finance/pdf/performance/pfo_2025_12_e.pdf",
+    "size": 199360,
+    "pages": 1,
+    "sha256": "69f148fa3939cace36cbdc7c6de847676ebd319e41d1f7788962bff4b8096241"
+  },
+  {
+    "file": "fhwa-work-zones.pdf",
+    "title": "도로 공사 구간에서 협력 자율주행차의 경로와 속도 제어",
+    "topics": ["자동차 기술", "자율주행", "도로 안전"],
+    "publisher": "Federal Highway Administration",
+    "record": "https://rosap.ntl.bts.gov/view/dot/73261",
+    "url": "https://rosap.ntl.bts.gov/view/dot/73261/dot_73261_DS1.pdf",
+    "size": 1008404,
+    "pages": 4,
+    "sha256": "47d92993ccc3e5a824426663f2b6d7d29db6dd2a1bf3feb4e75310688498873f"
+  },
+  {
+    "file": "fhwa-highway-merge.pdf",
+    "title": "협력 자율주행차의 고속도로 합류와 속도 조정",
+    "topics": ["자동차 기술", "자율주행", "차량 통신"],
+    "publisher": "Federal Highway Administration",
+    "record": "https://rosap.ntl.bts.gov/view/dot/72975",
+    "url": "https://rosap.ntl.bts.gov/view/dot/72975/dot_72975_DS1.pdf",
+    "size": 1429008,
+    "pages": 4,
+    "sha256": "cdd0b2ad2cef61edccf8087d67e18f0751a3dc7f809ff871bfef849c2aed77bc"
+  },
+  {
+    "file": "fhwa-incident-move-over.pdf",
+    "title": "사고 현장 대응 인력을 보호하는 자율주행차의 차로 변경",
+    "topics": ["자동차 기술", "자율주행", "도로 안전"],
+    "publisher": "Federal Highway Administration",
+    "record": "https://rosap.ntl.bts.gov/view/dot/73268",
+    "url": "https://rosap.ntl.bts.gov/view/dot/73268/dot_73268_DS1.pdf",
+    "size": 2318086,
+    "pages": 2,
+    "sha256": "f08604e37376268c58d9c2612f10e77a9673decc0d56634dea202bb6ea703bad"
+  },
+  {
+    "file": "fhwa-automated-infrastructure.pdf",
+    "title": "자율주행차가 고속도로 기반 시설에 미치는 영향",
+    "topics": ["자동차 기술", "자율주행", "도로 인프라"],
+    "publisher": "Federal Highway Administration",
+    "record": "https://rosap.ntl.bts.gov/view/dot/56405",
+    "url": "https://rosap.ntl.bts.gov/view/dot/56405/dot_56405_DS1.pdf",
+    "size": 489381,
+    "pages": 8,
+    "sha256": "5f9996aa2ea0ed211c9187ac148e1391542a62aa7bca1d2c230a06c49812977a"
+  },
+  {
+    "file": "doe-ev-basics.pdf",
+    "title": "전기차와 플러그인 하이브리드의 구조와 충전 방식",
+    "topics": ["자동차 기술", "전기차", "충전 인프라"],
+    "publisher": "U.S. Department of Energy",
+    "url": "https://afdc.energy.gov/files/u/publication/electric_vehicles.pdf",
+    "size": 354687,
+    "pages": 4,
+    "sha256": "4efbe6d174b1a370da672613c57abbb8f671270cf20baf8878f770625f97b2d9"
+  },
+  {
+    "file": "doe-hydrogen-fcev.pdf",
+    "title": "수소연료전지 자동차의 작동 원리와 수소 충전",
+    "topics": ["자동차 기술", "수소차", "연료전지"],
+    "publisher": "U.S. Department of Energy",
+    "url": "https://afdc.energy.gov/files/u/publication/hydrogen_fuel_cell_electric_vehicles.pdf",
+    "size": 565588,
+    "pages": 6,
+    "sha256": "ffe10ba643899e532b58f0fcb8c4569baf611b4378b8af20df1528440c391209"
+  },
+  {
+    "file": "doe-biodiesel.pdf",
+    "title": "바이오디젤 혼합 비율과 디젤 차량 적용",
+    "topics": ["자동차 기술", "대체 연료", "바이오디젤"],
+    "publisher": "U.S. Department of Energy",
+    "url": "https://afdc.energy.gov/files/u/publication/biodiesel_basics.pdf",
+    "size": 325084,
+    "pages": 2,
+    "sha256": "642b65deb7723bc1c36d2338dd958a29c1ecbf5a094e5347ecb09778800d9ff2"
+  },
+  {
+    "file": "doe-workplace-charging.pdf",
+    "title": "직장 내 전기차 충전소 이용 규정 예시",
+    "topics": ["전기차", "충전 인프라", "운영 정책"],
+    "publisher": "U.S. Department of Energy",
+    "url": "https://afdc.energy.gov/files/u/publication/Sample_Workplace_Charging_Policy.pdf",
+    "size": 283762,
+    "pages": 1,
+    "sha256": "6f01fa2d422767d27ed07f41b0006be88bf87998a6debab62e15b23f16264f82"
+  },
+  {
+    "file": "doe-truck-idle-cost.pdf",
+    "title": "장거리 화물차 공회전 저감 장치의 경제성 비교",
+    "topics": ["상용차", "운영 비용", "연비"],
+    "publisher": "U.S. Department of Energy",
+    "url": "https://afdc.energy.gov/files/u/publication/economics_long_haul_trucks.pdf",
+    "size": 360332,
+    "pages": 2,
+    "sha256": "0ad97f2fdf546d1f918286022449463fd4e5e4cd448f92926787fe9c24eeb98b"
+  },
+  {
+    "file": "doe-battery-investment.pdf",
+    "title": "미국 배터리 소재 가공·제조·재활용 투자 지원 선정 사업",
+    "topics": ["배터리", "공급망", "투자 계획"],
+    "publisher": "U.S. Department of Energy",
+    "url": "https://www.energy.gov/sites/default/files/2022-10/DOE%20BIL%20Battery%20FOA-2678%20Selectee%20Fact%20Sheets%20-%201_0.pdf",
+    "size": 1551737,
+    "pages": 22,
+    "sha256": "5982ff75112f422a0a0a8a9005f3d94ff7b5d3150c224d6bb24d1fb86824ab79"
+  },
+  {
+    "file": "doe-fuel-economy.pdf",
+    "title": "운전 습관과 차량 정비가 연비에 미치는 영향",
+    "topics": ["자동차 기술", "연비", "차량 정비"],
+    "publisher": "U.S. Department of Energy",
+    "url": "https://www.energy.gov/sites/default/files/2021-12/ES-ConsumerGuide-Fuel-Economy-Tips-508.pdf",
+    "size": 1084271,
+    "pages": 2,
+    "sha256": "848d5c3d327bacafdd0eb23f96b1661a897739673f1e7f3576b4ba38042022b7"
+  }
+]

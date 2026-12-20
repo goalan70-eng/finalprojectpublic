@@ -1,0 +1,15 @@
+# Meaning search (BGE-M3) on top of requirements-t07.txt, Windows CPython 3.12, CPU only.
+#   pip install -r requirements-t07.txt
+#   pip install -r requirements-search.txt
+# Without these the server starts with word search only.
+# The model itself is not installed by pip: put the BGE-M3 folder (model.safetensors, tokenizer files,
+# 1_Pooling, ...; about 2.2 GB) at <product>\models\bge-m3, or point --dense-model / RH_DENSE_MODEL at it.
+# The server reads it offline (HF_HUB_OFFLINE=1) and never downloads.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1+cpu
+sentence-transformers==5.2.0
+transformers==4.57.3
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors==0.8.0
+numpy==2.5.5

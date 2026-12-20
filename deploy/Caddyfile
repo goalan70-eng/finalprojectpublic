@@ -1,0 +1,16 @@
+{
+	admin off
+	servers {
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+https://{$AKASHA_PUBLIC_HOST} {
+	header Strict-Transport-Security "max-age=86400"
+	reverse_proxy akasha:{$AKASHA_PORT} {
+		header_up X-Forwarded-Proto https
+	}
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Akasha · 접속</title>
+  <link rel="icon" href="/icons/akasha-mark.svg">
+  <link rel="stylesheet" href="/entry.css">
+  <script src="/entry.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong><img src="/icons/akasha-mark.svg" width="40" height="25" alt="">Akasha</strong>
+      <span id="online" role="status">접속 인원 확인 중</span>
+    </header>
+    <form id="entry-form" method="post">
+      <label for="entry-password">접속 암호</label>
+      <div class="field">
+        <input id="entry-password" type="password" autocomplete="current-password" required autofocus
+               maxlength="256" placeholder="암호를 입력하세요" aria-describedby="entry-error" spellcheck="false">
+        <button id="show-password" type="button" aria-controls="entry-password" aria-pressed="false">표시</button>
+      </div>
+      <details id="entry-recovery" hidden>
+        <summary>다른 브라우저에서 내 작업공간 열기</summary>
+        <label for="recovery-code">개인 복귀 코드</label>
+        <div class="field">
+          <input id="recovery-code" type="password" maxlength="97" autocomplete="off"
+                 placeholder="설정에서 복사한 코드" spellcheck="false">
+        </div>
+      </details>
+      <p id="entry-error" role="alert" hidden></p>
+      <p id="entry-notice" hidden></p>
+      <button type="submit">입장하기</button>
+    </form>
+  </main>
+</body>
+</html>

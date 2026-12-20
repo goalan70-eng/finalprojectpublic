@@ -1,0 +1,64 @@
+name: akasha-guest
+
+services:
+  akasha:
+    build:
+      context: .
+      target: lexical
+    image: akasha-local:lexical
+    platform: linux/amd64
+    command:
+      - --bind-host
+      - 0.0.0.0
+      - --port
+      - "${AKASHA_PORT:-8765}"
+      - --ui-dir
+      - /opt/akasha/ui
+      - --guest-root
+      - /var/lib/akasha/temporary
+      - --topic-recommendations
+      - --topic-discovery
+    ports:
+      - "127.0.0.1:${AKASHA_PORT:-8765}:${AKASHA_PORT:-8765}"
+    secrets: [entry_password]
+    environment:
+      AKASHA_ENTRY_PASSWORD_FILE: /run/secrets/entry_password
+      AKASHA_PORT: "${AKASHA_PORT:-8765}"
+      RH_DENSE: "off"
+      RH_DENSE_DEVICE: cpu
+      NVIDIA_VISIBLE_DEVICES: "void"
+      CUDA_VISIBLE_DEVICES: "-1"
+      RH_RERANK_MODEL: ""
+      RH_RERANK_DEVICE: cpu
+    volumes:
+      - guest-data:/var/lib/akasha
+    cpus: 4
+    mem_limit: "${AKASHA_MEMORY_LIMIT:-16g}"
+    memswap_limit: "${AKASHA_MEMORY_LIMIT:-16g}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,uid=10001,gid=10001,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['AKASHA_PORT'] + '/healthz', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  guest-data:
+
+secrets:
+  entry_password:
+    file: ${AKASHA_SECRET_DIR:-./secrets}/entry_password

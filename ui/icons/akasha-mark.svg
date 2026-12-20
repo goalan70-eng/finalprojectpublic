@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 30" width="48" height="30" color="#1c3853" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    @media (prefers-color-scheme: dark) { svg { color: #eff6ff } }
+    #mini { display: none }
+    @media (max-width: 37px) {
+      #brand { display: none }
+      #mini { display: inline }
+    }
+    /* Give the star and the page edges room at tab and button sizes. */
+    @media (max-width: 24px) {
+      #arc { transform-origin: 24px 12px; transform: scale(1.15, 1.12) }
+    }
+    @media (min-width: 19px) and (max-width: 24px) {
+      #inner { transform-origin: 24px 24px; transform: scaleY(1.1) }
+      #outer { transform-origin: 24px 17px; transform: scaleY(.88) }
+    }
+    @media (max-width: 18px) { #inner { display: none } }
+  </style>
+  <!-- Three page silhouettes meet at the fold. -->
+  <g id="brand">
+    <path fill="none" stroke="currentColor" stroke-width="1.4" d="M8.2 12.7C10.6 7.65 15.6 3.8 21 3M27 3C32.4 3.8 37.4 7.65 39.8 12.7"/>
+    <path d="M24 .91C25.1 7.65 25.9 8.55 31.44 9.7C25.9 10.85 25.1 11.75 24 18.49C22.9 11.75 22.1 10.85 16.56 9.7C22.1 8.55 22.9 7.65 24 .91Z"/>
+    <path d="M2.4 22L4.8 20C12.2 19.7 19 20.4 24 23.7C29 20.4 35.8 19.7 43.2 20L45.6 22C36.8 21.5 29.7 22.6 24 25.7C18.3 22.6 11.2 21.5 2.4 22Z"/>
+    <path d="M5.6 17.9L8.3 15.6C15.3 16.1 20.7 18.7 24 22.8C27.3 18.7 32.7 16.1 39.7 15.6L42.4 17.9C34.1 17.9 28.5 20.6 24 24.8C19.5 20.6 13.9 17.9 5.6 17.9Z"/>
+    <path d="M12.1 13.9L15.1 12.7C19.4 14.6 22.3 17.9 24 22.5C25.7 17.9 28.6 14.6 32.9 12.7L35.9 13.9C30 16 26 19.6 24 24.4C22 19.6 18 16 12.1 13.9Z"/>
+    <path fill="none" stroke="currentColor" stroke-width="2" d="M1.5 25C11.3 24.8 18.7 25.75 24 28.8C29.3 25.75 36.7 24.8 46.5 25"/>
+  </g>
+  <!-- The return button and favicon need wider gaps and fewer strokes. -->
+  <g id="mini">
+    <path id="arc" fill="none" stroke="currentColor" stroke-width="2.8" d="M8 12Q11 5.6 18 3.7M30 3.7Q37 5.6 40 12"/>
+    <path d="M24 .43Q25.55 6.95 31.48 8.6Q25.55 10.25 24 16.87Q22.45 10.25 16.52 8.6Q22.45 6.95 24 .43Z"/>
+    <path id="outer" d="M2 21L5.3 17.6Q16 17 24 23.1Q32 17 42.7 17.6L46 21Q32 20.7 24 25Q16 20.7 2 21Z"/>
+    <path id="inner" d="M10 14L14 12Q21 14 24 22Q27 14 34 12L38 14Q29.5 17 24 24Q18.5 17 10 14Z"/>
+    <path fill="none" stroke="currentColor" stroke-width="3" d="M2 25Q16 24.6 24 28.4Q32 24.6 46 25"/>
+  </g>
+</svg>

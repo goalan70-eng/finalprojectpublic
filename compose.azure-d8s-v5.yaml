@@ -1,0 +1,24 @@
+# Apply last, after capacity, kure and kure-openvino. Keep the host port on loopback.
+services:
+  akasha:
+    cpus: 6
+    healthcheck:
+      start_period: "${AKASHA_DEMO_START_PERIOD:-120s}"
+    volumes:
+      - ./data/automotive-demo:/opt/akasha/data/automotive-demo:ro
+    mem_limit: "${AKASHA_MEMORY_LIMIT:-24g}"
+    memswap_limit: "${AKASHA_MEMORY_LIMIT:-24g}"
+    environment:
+      AKASHA_PREPARE_DEMO: "${AKASHA_PREPARE_DEMO:-0}"
+      AKASHA_EMBEDDING_PROFILE: azure-d8s-v5
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      RAYON_NUM_THREADS: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      RH_KURE_AUTOINDEX: "on"
+      RH_KURE_MEMORY_MB: "${RH_KURE_MEMORY_MB:-512}"
+      RH_KURE_REVISION_MB: "${RH_KURE_REVISION_MB:-64}"
+      AKASHA_VECTORS_MIB: "${AKASHA_VECTORS_MIB:-256}"
+      AKASHA_HEAVY_JOBS: "1"
+      AKASHA_WORKSPACES: "1"

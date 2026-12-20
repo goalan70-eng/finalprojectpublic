@@ -1,0 +1,70 @@
+# Apply last to the D8s_v5 stack. The Linux OpenVINO runtime is part of this image.
+name: akasha-public
+services:
+  akasha:
+    build:
+      target: azure-public
+    image: ${AKASHA_PUBLIC_IMAGE:-akasha-local:azure-public}
+    restart: unless-stopped
+    ports: !reset []
+    command:
+      - --bind-host
+      - 0.0.0.0
+      - --port
+      - "${AKASHA_PORT:-8765}"
+      - --ui-dir
+      - /opt/akasha/ui
+      - --guest-root
+      - /var/lib/akasha/temporary
+      - --public-host
+      - "${AKASHA_PUBLIC_HOST:?Set the public DNS name}"
+      - --entry-lock
+      - --guest-chat-switch
+      - --guest-chat
+      - "${AKASHA_PUBLIC_PROVIDER:-azure}"
+      - --reader-total-tokens
+      - "${AKASHA_TOTAL_TOKENS:-250000}"
+      - --topic-recommendations
+      - --topic-discovery
+      - --visual-read
+      - --prepare-demo
+    environment:
+      AKASHA_ENTRY_PASSWORD_FILE: /run/secrets/entry_password
+      AKASHA_DEMO_KEY_FILE: /run/secrets/demo_key
+      AZURE_OPENAI_ENDPOINT: "${AZURE_OPENAI_ENDPOINT:-}"
+      AZURE_OPENAI_DEPLOYMENT: "${AZURE_OPENAI_DEPLOYMENT:-}"
+      AZURE_OPENAI_PROFILE: "${AZURE_OPENAI_PROFILE:-default}"
+      RH_KURE_OPENVINO_MODEL: /opt/models/kure-pooled.onnx
+      RH_KURE_SHARED_QUERIES: "on"
+    secrets: [entry_password, demo_key]
+    volumes:
+      - type: bind
+        source: ${AKASHA_KURE_OPENVINO_MODEL:?Set the verified pooled graph path}
+        target: /opt/models/kure-pooled.onnx
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      start_period: 30m
+  https:
+    image: ${AKASHA_CADDY_IMAGE:-caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0}
+    depends_on:
+      akasha:
+        condition: service_healthy
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      AKASHA_PUBLIC_HOST: "${AKASHA_PUBLIC_HOST:?Set the public DNS name}"
+      AKASHA_PORT: "${AKASHA_PORT:-8765}"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+      - tls-config:/config
+secrets:
+  entry_password:
+    file: ${AKASHA_SECRET_DIR:?Set an external secrets directory}/entry_password
+  demo_key:
+    file: ${AKASHA_SECRET_DIR:?Set an external secrets directory}/demo_key
+volumes:
+  tls-data:
+  tls-config:

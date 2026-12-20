@@ -1,0 +1,39 @@
+{
+  "equivalents": {
+    "신경망": ["neural network"],
+    "에너지": ["energy"],
+    "이산화탄소": ["carbon dioxide", "CO2"],
+    "암모니아": ["ammonia", "NH3"],
+    "태양광 패널": ["solar panel", "태양 전지판"],
+    "해수면": ["sea level"],
+    "해양 산성화": ["ocean acidification"],
+    "생물 다양성": ["biodiversity"],
+    "미세플라스틱": ["microplastic"],
+    "반도체": ["semiconductor"],
+    "열교환기": ["heat exchanger"],
+    "데이터베이스": ["database"],
+    "강화학습": ["reinforcement learning"],
+    "컴퓨터 비전": ["computer vision"],
+    "양자 컴퓨팅": ["quantum computing"],
+    "전자상거래": ["e-commerce", "ecommerce"],
+    "실업률": ["unemployment rate"],
+    "인플레이션": ["inflation"]
+  },
+  "regular_heads": [
+    "algorithm", "application", "array", "bridge", "cell", "center", "centre", "channel", "circuit",
+    "cluster", "component", "computer", "database", "device", "electrode", "engine",
+    "filter", "flow", "framework", "image", "language", "layer", "map",
+    "material", "membrane", "microplastic", "model", "module", "motor", "network",
+    "neuron", "panel", "particle", "plant", "polymer", "processor", "protein",
+    "reactor", "robot", "semiconductor", "sensor", "signal", "station", "system",
+    "transformer", "turbine", "vehicle", "wafer", "exchanger"
+  ],
+  "irregular_heads": {
+    "batteries": "battery",
+    "technologies": "technology",
+    "policies": "policy",
+    "processes": "process",
+    "gases": "gas",
+    "classes": "class"
+  }
+}

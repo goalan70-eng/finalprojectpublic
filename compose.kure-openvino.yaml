@@ -1,0 +1,20 @@
+# Optional overlay for a prepared Linux CPU runtime and the verified pooled graph.
+services:
+  akasha:
+    environment:
+      PYTHONPATH: /opt/kure-packages:/opt/kure-openvino
+      OPENVINO_TELEMETRY_DISABLED: "1"
+      RH_KURE_OPENVINO_MODEL: /opt/models/kure-pooled.onnx
+    volumes:
+      - type: bind
+        source: ${AKASHA_KURE_OPENVINO_PACKAGES:?Set the verified OpenVINO CPU Python 3.12 Linux package directory}
+        target: /opt/kure-openvino
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${AKASHA_KURE_OPENVINO_MODEL:?Set the verified pooled KURE graph}
+        target: /opt/models/kure-pooled.onnx
+        read_only: true
+        bind:
+          create_host_path: false

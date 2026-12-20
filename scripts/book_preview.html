@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;font-src data:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Akasha · 소개 책</title>
+<style>
+html, body { margin: 0; background: #edf1f5; color: #243b53; font: 15px/1.55 "Pretendard Variable", sans-serif; }
+button { border: 0; background: none; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+table { border-collapse: collapse; }
+[hidden] { display: none !important; }
+{{styles}}
+#book-home { min-height: 100dvh; display: grid; place-content: center; text-align: center; padding-inline: 18px; }
+#book-home h1 { margin: 0; font: 500 clamp(40px, 8vw, 76px)/1.2 Georgia, serif; letter-spacing: .12em; padding-left: .12em; }
+#book-home p { margin: 8px 0 30px; letter-spacing: .55em; padding-left: .55em; }
+.book-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.book-actions :is(button, a), #open-app button {
+  display: inline-block; padding: 10px 17px; font: 600 14px/1.5 "Pretendard Variable", sans-serif;
+  border-radius: 10px; border: 1px solid #becbd8; color: #243b53; background: white; text-decoration: none;
+}
+.book-actions .open { background: #243b53; color: white; border-color: #243b53; }
+#open-app { box-sizing: border-box; width: min(440px, 94%); padding: 24px; border: 0; border-radius: 18px; color: inherit; }
+#open-app::backdrop { background: #10253966; }
+#open-app h2 { font-size: 21px; margin: 0; }
+#open-app p { margin: 8px 0 14px; word-break: keep-all; }
+#open-app input { box-sizing: border-box; font: inherit; font-size: 14px; padding: 10px; border: 1px solid #bacbd8; border-radius: 8px; color: inherit; }
+#ask-address { width: 100%; background: #f6f8fa; }
+#open-app .book-actions { margin-top: 20px; justify-content: flex-end; }
+#open-app details { margin-top: 12px; font-size: 14px; }
+#open-app summary { cursor: pointer; }
+#open-app label { display: block; margin: 10px 0; }
+#open-app #copy-address { padding: 6px 10px; font-size: 13px; }
+@media (max-width: 380px) {
+  #open-app { padding: 16px; }
+  #ask-address { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<main id="book-home">
+  <h1>AKASHA</h1>
+  <p>아카샤</p>
+  <div class="book-actions">
+    <button type="button" id="reopen-book">소개 책 다시 열기</button>
+    <button type="button" class="open" id="home-start">바로 시작하기</button>
+  </div>
+</main>
+{{book}}
+<dialog id="open-app" aria-labelledby="open-title">
+  <h2 id="open-title">Akasha에서 질문하기</h2>
+  <p>{{hint}}</p>
+  <input readonly id="ask-address" aria-label="질문 화면 주소">
+  <details {{local}}>
+    <summary>다른 포트로 실행했나요?</summary>
+    <label>서버 포트 <input id="app-port" type="number" min="1" max="65535" required value="{{port}}" autocomplete="off"></label>
+  </details>
+  <div class="book-actions">
+    <button type="button" id="copy-address">주소 복사</button>
+    <button type="button" id="cancel-app">닫기</button>
+    <a id="visit-app" class="open" target="_blank" rel="noopener noreferrer">질문 화면 열기</a>
+  </div>
+</dialog>
+<pre hidden>{{notices}}</pre>
+<script>
+{{script}}
+</script>
+<script>
+(() => {
+  const layer = document.getElementById("book-layer");
+  const reopen = document.getElementById("reopen-book");
+  const openApp = document.getElementById("open-app");
+  const address = document.getElementById("ask-address");
+  const visit = document.getElementById("visit-app");
+  const port = document.getElementById("app-port");
+  const copy = document.getElementById("copy-address");
+  function updateAddress() {
+    const valid = port.validity.valid;
+    const site = "{{host}}";
+    address.value = site ? "https://" + site + "/index.html#ask" :
+      valid ? "http://127.0.0.1:" + port.valueAsNumber + "/index.html#ask" : "";
+    if (valid) visit.href = address.value;
+    else visit.removeAttribute("href");
+    visit.setAttribute("aria-disabled", String(!valid));
+    copy.disabled = !valid;
+    copy.textContent = "주소 복사";
+  }
+  function start() {
+    updateAddress();
+    // Only the address dialog should receive the browser's next close request.
+    layer.setAttribute("closedby", "none");
+    if (!openApp.open) openApp.showModal();
+    if (address.value) visit.focus();
+    else port.focus();
+  }
+  function showBook() {
+    layer.showModal();
+    layer.focus({ preventScroll: true });
+  }
+  port.addEventListener("input", updateAddress);
+  document.addEventListener("akasha:ask", start);
+  document.getElementById("home-start").addEventListener("click", start);
+  document.getElementById("cancel-app").addEventListener("click", () => openApp.close());
+  openApp.addEventListener("close", () => layer.removeAttribute("closedby"));
+  visit.addEventListener("click", () => {
+    if (port.validity.valid) openApp.close();
+    else port.reportValidity();
+  });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(address.value);
+      copy.textContent = "복사했습니다";
+    } catch {
+      address.select();
+      copy.textContent = "Ctrl+C로 복사";
+    }
+  });
+  // Keep the reader's current spread for re-entry.
+  layer.addEventListener("close", () => { if (!layer.open) reopen.focus(); });
+  reopen.addEventListener("click", showBook);
+  updateAddress();
+  showBook();
+})();
+</script>
+</body>
+</html>

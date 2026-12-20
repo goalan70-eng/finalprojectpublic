@@ -1,0 +1,444 @@
+{
+  "status": "partially_approved",
+  "note": "한 묶음에 같은 지표를 가리키는 질문어와 원문 행 이름을 담습니다.",
+  "terms": [
+    {
+      "names": [
+        "영업이익",
+        "Operating profit",
+        "Operating income",
+        "영업익"
+      ],
+      "added_names": [
+        {
+          "name": "영업익",
+          "date": "2026-12-08",
+          "by": "lead (search review finding 7, fix brief)",
+          "note": "한 묶음에 같은 지표를 가리키는 질문어와 원문 행 이름을 담습니다."
+        }
+      ],
+      "status": "approved",
+      "sources": [
+        {
+          "label": "Operating profit",
+          "sha256": "bb3a1b11f16bf8440e00afceaa1c5df1dffc872c12fd2b585e79e65b8a18e6e2",
+          "page": 54
+        },
+        {
+          "label": "Operating Income",
+          "sha256": "242467aab4fb1538f432a0b58c8387199adffc6289d2d42197d7b3a21a6b4558",
+          "page": 6
+        },
+        {
+          "label": "Operating Income",
+          "sha256": "5e3b0b4996b00c1c3b7b27e5e87ecaa7b44ee1a48924414a47bb348305783ba1",
+          "page": 6
+        },
+        {
+          "label": "영업이익",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 12
+        }
+      ],
+      "previous_code_alias": "Operating profit -> 영업이익",
+      "approval": {
+        "date": "2026-12-06",
+        "by": "lead (relayed by integration session local_4abdaa73)",
+        "scope": "this group's names only"
+      }
+    },
+    {
+      "names": [
+        "매출",
+        "매출액",
+        "Sales revenue",
+        "Sales revenues",
+        "Revenue",
+        "Revenues"
+      ],
+      "status": "approved",
+      "sources": [
+        {
+          "label": "Sales revenue",
+          "sha256": "bb3a1b11f16bf8440e00afceaa1c5df1dffc872c12fd2b585e79e65b8a18e6e2",
+          "page": 54
+        },
+        {
+          "label": "Sales Revenues",
+          "sha256": "242467aab4fb1538f432a0b58c8387199adffc6289d2d42197d7b3a21a6b4558",
+          "page": 6
+        },
+        {
+          "label": "Sales Revenues",
+          "sha256": "5e3b0b4996b00c1c3b7b27e5e87ecaa7b44ee1a48924414a47bb348305783ba1",
+          "page": 6
+        },
+        {
+          "label": "매출액",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 12
+        }
+      ],
+      "previous_code_alias": "Sales revenue -> 매출액, 매출",
+      "unconfirmed_names": [
+        "Revenue",
+        "Revenues"
+      ],
+      "unconfirmed_note": "영문 행 이름은 보고서 표에서 직접 확인해야 합니다.",
+      "approval": {
+        "date": "2026-12-06",
+        "by": "lead (relayed by integration session local_4abdaa73)",
+        "scope": "this group's names only"
+      }
+    },
+    {
+      "names": [
+        "영업이익률",
+        "Operating margin"
+      ],
+      "status": "moved_from_code",
+      "sources": [
+        {
+          "label": "structured_query.METRIC_ALIASES",
+          "code": "ea4c2bc research_harness/domain/structured_query.py:36"
+        }
+      ]
+    },
+    {
+      "names": [
+        "판매량",
+        "판매",
+        "판매 대수"
+      ],
+      "status": "moved_from_code",
+      "sources": [
+        {
+          "label": "structured_query.METRIC_ALIASES",
+          "code": "ea4c2bc research_harness/domain/structured_query.py:34"
+        }
+      ],
+      "direction": "row_to_question",
+      "row_names": [
+        "판매량"
+      ]
+    },
+    {
+      "names": [
+        "생산량",
+        "생산",
+        "생산 대수"
+      ],
+      "status": "moved_from_code",
+      "sources": [
+        {
+          "label": "structured_query.METRIC_ALIASES",
+          "code": "ea4c2bc research_harness/domain/structured_query.py:34"
+        }
+      ],
+      "direction": "row_to_question",
+      "row_names": [
+        "생산량"
+      ]
+    },
+    {
+      "names": [
+        "판매 비중",
+        "판매비중"
+      ],
+      "status": "moved_from_code",
+      "sources": [
+        {
+          "label": "structured_query.METRIC_ALIASES",
+          "code": "ea4c2bc research_harness/domain/structured_query.py:35"
+        }
+      ],
+      "direction": "row_to_question",
+      "row_names": [
+        "판매 비중"
+      ]
+    },
+    {
+      "key": "selling_admin",
+      "names": [
+        "판매관리비",
+        "판관비",
+        "판매비와관리비",
+        "판매비와 관리비"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "판매관리비",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 12
+        },
+        {
+          "label": "판매관리비",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 18
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "판관비",
+          "source": "직접 적은 표기"
+        },
+        {
+          "name": "판매비와관리비",
+          "source": "직접 적은 표기"
+        },
+        {
+          "name": "판매비와 관리비",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "판매관리비만 묶음. 매출원가·영업비용과는 따로 둠."
+    },
+    {
+      "key": "net_income_to_owners",
+      "names": [
+        "지배주주 귀속 순이익",
+        "지배주주순이익",
+        "Net Income Attributable to Toyota Motor Corporation"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "Net Income Attributable to Toyota Motor Corporation",
+          "sha256": "242467aab4fb1538f432a0b58c8387199adffc6289d2d42197d7b3a21a6b4558",
+          "page": 6
+        },
+        {
+          "label": "Net Income Attributable to Toyota Motor Corporation",
+          "sha256": "242467aab4fb1538f432a0b58c8387199adffc6289d2d42197d7b3a21a6b4558",
+          "page": 12
+        },
+        {
+          "label": "Net Income Attributable to Toyota Motor Corporation",
+          "sha256": "5e3b0b4996b00c1c3b7b27e5e87ecaa7b44ee1a48924414a47bb348305783ba1",
+          "page": 12
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "지배주주 귀속 순이익",
+          "source": "직접 적은 표기"
+        },
+        {
+          "name": "지배주주순이익",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "당기순이익(소수주주 몫 포함)과 따로 둠. 원문 행 이름이 토요타 전용이라 다른 기업 행에는 쓰이지 않음."
+    },
+    {
+      "key": "income_tax",
+      "names": [
+        "법인세",
+        "법인세비용"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "법인세",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 18
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "법인세비용",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "법인세비용차감전순이익(세전이익)과는 정확 일치만 하므로 섞이지 않음."
+    },
+    {
+      "key": "total_assets",
+      "names": [
+        "자산",
+        "자산총계",
+        "총자산"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "자산",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 19
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "자산총계",
+          "source": "직접 적은 표기"
+        },
+        {
+          "name": "총자산",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "재무상태표 시점 잔액(기말). 유동자산과 따로 둠."
+    },
+    {
+      "key": "total_liabilities",
+      "names": [
+        "부채",
+        "부채총계",
+        "총부채",
+        "부채(b)"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "부채(b)",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 19
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "부채",
+          "source": "직접 적은 표기"
+        },
+        {
+          "name": "부채총계",
+          "source": "직접 적은 표기"
+        },
+        {
+          "name": "총부채",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "원문 행 이름의 (b)는 비율 계산용 표시(부채비율 b/e). 유동부채·충당부채와 따로 둠."
+    },
+    {
+      "key": "total_equity",
+      "names": [
+        "자본",
+        "자본총계",
+        "자본(e)"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "자본(e)",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 19
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "자본",
+          "source": "직접 적은 표기"
+        },
+        {
+          "name": "자본총계",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "자본금·자본잉여금과 따로 둠. '자본'은 일상어로 자본금을 뜻할 수 있어 위험 표시."
+    },
+    {
+      "key": "current_assets",
+      "names": [
+        "유동자산",
+        "유동자산(a)"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "유동자산(a)",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 19
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "유동자산",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "원문 (a)는 비율 계산용 표시."
+    },
+    {
+      "key": "current_liabilities",
+      "names": [
+        "유동부채",
+        "유동부채(c)"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "유동부채(c)",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 19
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "유동부채",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "원문 (c)는 비율 계산용 표시."
+    },
+    {
+      "key": "borrowings",
+      "names": [
+        "차입금",
+        "차입금(d)"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "차입금(d)",
+          "sha256": "fccb8f9f93be4a398491bd055e63f4e0f73c05a3a3a7ac44f9b14a7f1a5b33dd",
+          "page": 19
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "차입금",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "risk": "원문 (d)는 비율 계산용 표시. 순차입금과 따로 둠."
+    },
+    {
+      "key": "real_gdp_growth",
+      "names": [
+        "실질 GDP 성장률",
+        "GDP 성장률",
+        "Real GDP growth"
+      ],
+      "status": "draft_pending_user_approval",
+      "sources": [
+        {
+          "label": "Real GDP growth",
+          "sha256": "26b979eb197c903798b65d085ee5541c8e346d552d932c3c138a0c3d5950629f",
+          "page": 26
+        }
+      ],
+      "direct_names": [
+        {
+          "name": "실질 GDP 성장률",
+          "source": "직접 적은 표기"
+        },
+        {
+          "name": "GDP 성장률",
+          "source": "직접 적은 표기"
+        }
+      ],
+      "apart_names": [
+        "명목 GDP 성장률",
+        "1인당 GDP 성장률",
+        "잠재 GDP 성장률",
+        "Nominal GDP growth",
+        "Per capita GDP growth",
+        "Potential GDP growth"
+      ],
+      "risk": "2026-12-08 검색 점검 5번(리드 지시)으로 추가. 'GDP 성장률'만 쓴 질문을 실질 성장률 행으로 읽음. 명목·1인당·잠재 성장률은 다른 지표라 apart_names에 적어, 질문에 그 표기로 쓰이면 이 묶음으로 읽지 않음(값 없이 보류)."
+    }
+  ]
+}
